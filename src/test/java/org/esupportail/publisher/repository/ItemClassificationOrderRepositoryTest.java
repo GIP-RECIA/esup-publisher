@@ -430,17 +430,17 @@ public class ItemClassificationOrderRepositoryTest {
 		News news3 = ObjTest.newNews(INDICE_3, org1, redactor2);
 		News news4 = ObjTest.newNews(INDICE_4, org1, redactor2);
 
-		news1.setStartDate(ObjTest.instantToLocalDate(ObjTest.d4));
-		news1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d5));
+		news1.setStartDate(ObjTest.instantToLocalDate(ObjTest.d4).toLocalDate().atStartOfDay());
+		news1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d5).toLocalDate().atTime(23, 59));
 		news1 = itemRepo.saveAndFlush(news1);
-		news2.setStartDate(ObjTest.instantToLocalDate(ObjTest.d2));
-		news2.setEndDate(ObjTest.instantToLocalDate(ObjTest.d3));
+		news2.setStartDate(ObjTest.instantToLocalDate(ObjTest.d2).toLocalDate().atStartOfDay());
+		news2.setEndDate(ObjTest.instantToLocalDate(ObjTest.d3).toLocalDate().atTime(23, 59));
 		news2 = itemRepo.saveAndFlush(news2);
-		news3.setStartDate(ObjTest.instantToLocalDate(ObjTest.d1));
-		news3.setEndDate(ObjTest.instantToLocalDate(ObjTest.d2));
+		news3.setStartDate(ObjTest.instantToLocalDate(ObjTest.d1).toLocalDate().atStartOfDay());
+		news3.setEndDate(ObjTest.instantToLocalDate(ObjTest.d2).toLocalDate().atTime(23, 59));
 		news3 = itemRepo.saveAndFlush(news3);
-		news4.setStartDate(ObjTest.instantToLocalDate(ObjTest.d5));
-		news4.setEndDate(ObjTest.instantToLocalDate(ObjTest.d6));
+		news4.setStartDate(ObjTest.instantToLocalDate(ObjTest.d5).toLocalDate().atStartOfDay());
+		news4.setEndDate(ObjTest.instantToLocalDate(ObjTest.d6).toLocalDate().atTime(23, 59));
 		news4 = itemRepo.saveAndFlush(news4);
 
 		ItemClassificationOrder icoa = repository
