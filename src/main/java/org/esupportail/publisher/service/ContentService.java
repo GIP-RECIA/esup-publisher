@@ -44,6 +44,7 @@ import org.esupportail.publisher.domain.Filter;
 import org.esupportail.publisher.domain.Flash;
 import org.esupportail.publisher.domain.ItemClassificationOrder;
 import org.esupportail.publisher.domain.LinkedFileItem;
+import org.esupportail.publisher.domain.Publisher;
 import org.esupportail.publisher.domain.ReadingIndicator;
 import org.esupportail.publisher.domain.Redactor;
 import org.esupportail.publisher.domain.SubjectKeyExtended;
@@ -142,6 +143,9 @@ public class ContentService {
 	private RedactorRepository redactorRepository;
 
     @Inject
+    private RightToDisconnectService rightToDisconnectService;
+
+    @Inject
     private ReadingIndicatorRepository readingIndincatorRepository;
 
 	public ResponseEntity<?> saveContent(final ContentDTO content) throws URISyntaxException {
@@ -233,6 +237,10 @@ public class ContentService {
 				|| upperClassifPerm.getFirst().getMask() <= PermissionType.LOOKOVER.getMask()) {
 			log.warn("Access forbidden from {} !", authentication.getPrincipal());
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+		if (ItemStatus.PUBLISHED.equals(content.getItem().getStatus())
+				|| ItemStatus.SCHEDULED.equals(content.getItem().getStatus())) {
+			normalizePublicationStart(content.getItem(), authorizedClassifications);
 		}
 
 		// Case of DRAFT state and not complete publishment to save data, or in static mode when subscribers are on classifications
@@ -421,6 +429,7 @@ public class ContentService {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		if (PermissionType.CONTRIBUTOR.getMask() < permType.getMask()) {
 			if (validation) {
+				normalizePublicationStart(item, getClassifications(item));
 				item.setValidatedBy(SecurityUtils.getCurrentUser());
 				item.setValidatedDate(Instant.now());
 				if (item.getStartDate().isAfter(LocalDateTime.now())) {
@@ -441,6 +450,31 @@ public class ContentService {
 		}
 		return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 	}
+
+    private void normalizePublicationStart(final AbstractItem item, final Iterable<AbstractClassification> classifications) {
+        if (item.getStartDate() != null && hasRightToDisconnectEnabledPublisher(classifications)) {
+            item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+        }
+    }
+
+    private Set<AbstractClassification> getClassifications(final AbstractItem item) {
+        Set<AbstractClassification> classifications = new HashSet<>();
+        for (ItemClassificationOrder itemClassificationOrder : itemClassificationOrderRepository.findAll(
+                ItemPredicates.itemsClassOfItem(item.getId()))) {
+            classifications.add(itemClassificationOrder.getId().getAbstractClassification());
+        }
+        return classifications;
+    }
+
+    private boolean hasRightToDisconnectEnabledPublisher(final Iterable<AbstractClassification> classifications) {
+        for (AbstractClassification classification : classifications) {
+            Publisher publisher = classification.getPublisher();
+            if (publisher != null && publisher.isRightToDisconnectEnabled()) {
+                return true;
+            }
+        }
+        return false;
+    }
 
 	private boolean isValidatedLevelLink(final AbstractClassification classification) {
 		int nbLevel = classification.getPublisher().getContext().getRedactor().getNbLevelsOfClassification();
@@ -670,12 +704,27 @@ public class ContentService {
 		log.info("scheduled task changed state to ARCHIVED of {} items !", nbUpdates);
 	}
 
-	@Scheduled(cron = "1 10 0 * * ?")
+	@Scheduled(cron = "0 0 * * * ?")
     @SchedulerLock(name = "ContentService_publishScheduledContents",
         lockAtLeastFor = "PT1M", lockAtMostFor = "PT5M")
 	public void publishScheduledContents() {
 		log.warn("################### Launch scheduled task publishScheduledContents to change state of items !");
-		Integer nbUpdates = itemRepository.publishScheduled();
+		int nbUpdates = 0;
+		for (AbstractItem item : itemRepository.findAll(ItemPredicates.OwnedItemsOfStatus(null, ItemStatus.SCHEDULED.getId(), null))) {
+			Set<AbstractClassification> classifications = getClassifications(item);
+			if (hasRightToDisconnectEnabledPublisher(classifications)) {
+				item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+				if (!rightToDisconnectService.isDue(item.getStartDate(), item.getOrganization())) {
+					itemRepository.save(item);
+					continue;
+				}
+			} else if (item.getStartDate().isAfter(LocalDateTime.now())) {
+				continue;
+			}
+			item.setStatus(ItemStatus.PUBLISHED);
+			itemRepository.save(item);
+			nbUpdates++;
+		}
 		log.info("scheduled task changed state to PUBLISHED of {} items !", nbUpdates);
 	}
 
