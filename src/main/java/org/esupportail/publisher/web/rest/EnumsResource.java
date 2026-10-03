@@ -31,6 +31,7 @@ import org.esupportail.publisher.domain.enums.ItemType;
 import org.esupportail.publisher.domain.enums.OperatorType;
 import org.esupportail.publisher.domain.enums.PermissionClass;
 import org.esupportail.publisher.domain.enums.PermissionType;
+import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
 import org.esupportail.publisher.domain.enums.StringEvaluationMode;
 import org.esupportail.publisher.domain.enums.SubjectType;
 import org.esupportail.publisher.domain.enums.SubscribeType;
@@ -56,14 +57,14 @@ public class EnumsResource {
 
     protected enum enumList {
         AccessType, ContextType, ClassificationDecorType, DisplayOrderType, FilterType, ItemStatus, ItemType, OperatorType, PermissionClass, PermissionType,
-        StringEvaluationMode, SubjectType, SubscribeType, WritingMode, WritingFormat
+        SchoolHolidayZone, StringEvaluationMode, SubjectType, SubscribeType, WritingMode, WritingFormat
     }
 
     @RequestMapping(value = "/all",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<enumList, List<? extends Enum<?>>>> getAllEnums() {
-        Map<enumList, List<? extends Enum<?>>> enums = new HashMap<>(15);
+        Map<enumList, List<? extends Enum<?>>> enums = new HashMap<>(16);
         enums.put(enumList.AccessType, Arrays.asList(AccessType.values()));
         enums.put(enumList.ContextType, Arrays.asList(DisplayOrderType.values()));
         enums.put(enumList.ClassificationDecorType, Arrays.asList(ClassificationDecorType.values()));
@@ -74,6 +75,7 @@ public class EnumsResource {
         enums.put(enumList.OperatorType, Arrays.asList(OperatorType.values()));
         enums.put(enumList.PermissionClass, Lists.newArrayList(PermissionClass.CONTEXT, PermissionClass.CONTEXT_WITH_SUBJECTS));
         enums.put(enumList.PermissionType, Arrays.asList(PermissionType.values()));
+        enums.put(enumList.SchoolHolidayZone, Arrays.asList(SchoolHolidayZone.values()));
         enums.put(enumList.StringEvaluationMode, Arrays.asList(StringEvaluationMode.values()));
         enums.put(enumList.SubjectType, Arrays.asList(SubjectType.values()));
         enums.put(enumList.SubscribeType, Arrays.asList(SubscribeType.values()));

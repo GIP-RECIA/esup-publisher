@@ -17,6 +17,7 @@
     "description": "Description",
     "displayOrder": "Position",
     "allowNotifications": "Notifications",
+    "schoolHolidayZone": "Académie pour les vacances scolaires",
     "identifiers": "Clé(s) identifiante(s)",
     "identifiers-help": "Afin de saisir plusieurs valeurs utilisez la virgule comme séparateur",
     "createdBy": "Créé par",

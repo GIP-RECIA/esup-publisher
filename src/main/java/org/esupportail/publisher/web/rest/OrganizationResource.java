@@ -113,7 +113,7 @@ public class OrganizationResource {
 			}
             model.setDisplayName(organization.getDisplayName());
             model.setAllowNotifications(organization.isAllowNotifications());
-            organizationRepository.save(organization);
+            organizationRepository.save(model);
             return ResponseEntity.ok().build();
         }
 		organizationService.doMove(organization.getId(), organization.getDisplayOrder());
