@@ -142,8 +142,8 @@ export default {
 
       this.today = DateUtils.addDaysToLocalDate(new Date(), 0)
       // init default max and min date;
-      this.minDate = DateUtils.addDaysToLocalDate(this.today, 0)
-      this.endMinDate = DateUtils.addDaysToLocalDate(this.today, 0)
+      this.minDate = DateUtils.nextWholeLocalHour(new Date())
+      this.endMinDate = this.minDate
       this.defaultMaxDuration
         = this.publisher.context.redactor.nbDaysMaxDuration > 0 ? this.publisher.context.redactor.nbDaysMaxDuration : 365
       this.maxDate = DateUtils.endOfDay(DateUtils.addDaysToLocalDate(this.today, this.defaultMaxDuration))
@@ -196,8 +196,9 @@ export default {
       const entityID = this.publisher.context.organization.id
       const redactorID = this.publisher.context.redactor.id
 
-      // tomorrow isn't more tomorrow as param should be 1 instead of 0
-      const tomorrow = DateUtils.addDaysToLocalDate(this.today, 0)
+      const nextHour = DateUtils.nextWholeLocalHour(new Date())
+      this.minDate = nextHour
+      this.endMinDate = nextHour
       // warning should be < $scope.defaultMaxDuration
       const next4weeks = DateUtils.addDaysToLocalDate(this.today, 28)
 
@@ -210,7 +211,7 @@ export default {
         title: null,
         enclosure: null,
         endDate: this.publisher.context.redactor.optionalPublishTime ? null : DateUtils.endOfDay(next4weeks),
-        startDate: tomorrow,
+        startDate: nextHour,
         validatedBy: null,
         validatedDate: null,
         status: null,

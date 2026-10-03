@@ -400,7 +400,7 @@ export default {
             v-model="itemEndDate"
             v-tooltip="publisher.context.redactor.optionalPublishTime ? $t('news.detail.unlimitedEndDate') : ''"
             type="datetime-local"
-            step="3600"
+            step="60"
             class="form-control"
             name="endDate"
             placeholder="jj/mm/aaaa --:--"

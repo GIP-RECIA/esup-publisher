@@ -60,6 +60,16 @@ class DateUtils {
     return null
   }
 
+  nextWholeLocalHour(date) {
+    if (date) {
+      const result = new Date(date)
+      result.setMinutes(0, 0, 0)
+      result.setHours(result.getHours() + 1)
+      return result
+    }
+    return null
+  }
+
   addDaysToLocalDate(date, nbDays) {
     if (date && toString.call(date) === '[object Date]' && !Number.isNaN(nbDays) && typeof nbDays === 'number') {
       const tmp = new Date(date.getTime() + nbDays * 24 * 60 * 60 * 1000)

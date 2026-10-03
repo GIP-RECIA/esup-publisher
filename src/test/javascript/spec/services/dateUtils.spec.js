@@ -62,6 +62,12 @@ describe('dateUtils.js tests', () => {
     expect(result).toStrictEqual(null)
   })
 
+  it('returns the next whole local hour', () => {
+    expect(DateUtils.nextWholeLocalHour(new Date(2021, 11, 9, 10, 55, 40))).toStrictEqual(new Date(2021, 11, 9, 11))
+    expect(DateUtils.nextWholeLocalHour(new Date(2021, 11, 9, 10))).toStrictEqual(new Date(2021, 11, 9, 11))
+    expect(DateUtils.nextWholeLocalHour()).toBe(null)
+  })
+
   it('test 12 DateUtils - convertToIntString function OK', () => {
     const result = DateUtils.convertToIntString(
       new Date(2021, 11, 9, 10, 55, 40),
