@@ -18,7 +18,7 @@ package org.esupportail.publisher.service;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -155,7 +155,7 @@ public class ContentService {
 		final boolean isUpdate = content.getItem().getId() != null;
 		// status DRAFT if endDate is mandatory and is null or if endDate is before now
 		if ((!content.getItem().getRedactor().isOptionalPublishTime() && content.getItem().getEndDate() == null)
-				|| (content.getItem().getEndDate() != null && content.getItem().getEndDate().isBefore(LocalDate.now()))) {
+				|| (content.getItem().getEndDate() != null && content.getItem().getEndDate().isBefore(LocalDateTime.now()))) {
 			content.getItem().setStatus(ItemStatus.DRAFT);
 		}
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -258,7 +258,7 @@ public class ContentService {
 								.getStatus()))) {
 					// lower rights in all classifications will applied for validation
 					if (lowerClassifPerm.getFirst().getMask() > PermissionType.CONTRIBUTOR.getMask()) {
-						if (item.getStartDate().isAfter(LocalDate.now())) {
+						if (item.getStartDate().isAfter(LocalDateTime.now())) {
 							item.setStatus(ItemStatus.SCHEDULED);
 						}
 						item.setValidatedBy(SecurityUtils.getCurrentUser());
@@ -346,7 +346,7 @@ public class ContentService {
 		if (ItemStatus.PUBLISHED.equals(item.getStatus()) || ItemStatus.SCHEDULED.equals(item.getStatus())) {
 			// lower rights in all classifications will applied for validation
 			if (lowerClassifPerm.getFirst().getMask() > PermissionType.CONTRIBUTOR.getMask()) {
-				if (item.getStartDate().isAfter(LocalDate.now())) {
+				if (item.getStartDate().isAfter(LocalDateTime.now())) {
 					item.setStatus(ItemStatus.SCHEDULED);
 				}
 				item.setValidatedBy(SecurityUtils.getCurrentUser());
@@ -423,7 +423,7 @@ public class ContentService {
 			if (validation) {
 				item.setValidatedBy(SecurityUtils.getCurrentUser());
 				item.setValidatedDate(Instant.now());
-				if (item.getStartDate().isAfter(LocalDate.now())) {
+				if (item.getStartDate().isAfter(LocalDateTime.now())) {
 					item.setStatus(ItemStatus.SCHEDULED);
 				} else {
 					item.setStatus(ItemStatus.PUBLISHED);
@@ -433,7 +433,7 @@ public class ContentService {
 				item.setValidatedDate(null);
 				item.setStatus(ItemStatus.PENDING);
             }
-            if (item.getEndDate() != null && item.getEndDate().isBefore(LocalDate.now())) {
+            if (item.getEndDate() != null && item.getEndDate().isBefore(LocalDateTime.now())) {
                 item.setStatus(ItemStatus.DRAFT);
             }
             itemRepository.save(item);

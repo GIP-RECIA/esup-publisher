@@ -27,7 +27,7 @@ import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import org.esupportail.publisher.domain.util.CstPropertiesLength;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  *
@@ -69,7 +69,7 @@ public class ResourceDTO extends ItemDTO implements Serializable {
      * @param ressourceUrl
      */
     public ResourceDTO(@NotNull final Long modelId, @NotNull final String title, final String enclosure,
-            @NotNull final String ressourceUrl, final LocalDate startDate, final LocalDate endDate,
+            @NotNull final String ressourceUrl, final LocalDateTime startDate, final LocalDateTime endDate,
             final Instant validatedDate, final SubjectDTO validatedBy, @NotNull final ItemStatus status,
             @NotNull final String summary, final boolean rssAllowed, final boolean highlight, @NotNull final OrganizationDTO organization,
             @NotNull final RedactorDTO redactor, @NotNull final Instant creationDate, final Instant lastUpdateDate,

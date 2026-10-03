@@ -205,53 +205,53 @@ public class PublishControllerTest {
 
         News news1 = ObjTest.newNews("news 1", organization, newWay.getContext().getRedactor());
         // Don't update date, a test on SCHEDULED => PUBLISHED is made
-        news1.setStartDate(LocalDate.now());
-        news1.setEndDate(LocalDate.now().plusMonths(1));
+        news1.setStartDate(LocalDate.now().atStartOfDay());
+        news1.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news1.setStatus(ItemStatus.SCHEDULED);
         news1 = itemRepository.saveAndFlush(news1);
         final Instant news1DateModify = news1.getLastModifiedDate().minusSeconds(1);
         News news2 = ObjTest.newNews("news 2", organization, newWay.getContext().getRedactor());
-        news2.setStartDate(LocalDate.now().minusDays(1));
-        news2.setEndDate(LocalDate.now().plusMonths(1));
+        news2.setStartDate(LocalDate.now().minusDays(1).atStartOfDay());
+        news2.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news2.setStatus(ItemStatus.PUBLISHED);
         news2 = itemRepository.saveAndFlush(news2);
         News news3 = ObjTest.newNews("news 3", organization, newWay.getContext().getRedactor());
         news3.setStatus(ItemStatus.PUBLISHED);
-        news3.setStartDate(LocalDate.now().minusDays(2));
-        news3.setEndDate(LocalDate.now().plusMonths(1));
+        news3.setStartDate(LocalDate.now().minusDays(2).atStartOfDay());
+        news3.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news3 = itemRepository.saveAndFlush(news3);
         News news4 = ObjTest.newNews("news 4", organization, newWay.getContext().getRedactor());
         news4.setStatus(ItemStatus.ARCHIVED);
-        news4.setStartDate(LocalDate.now().minusMonths(1));
-        news4.setEndDate(LocalDate.now().minusDays(1));
+        news4.setStartDate(LocalDate.now().minusMonths(1).atStartOfDay());
+        news4.setEndDate(LocalDate.now().minusDays(1).atTime(23, 59));
         news4 = itemRepository.saveAndFlush(news4);
         Attachment attachment = ObjTest.newAttachment("file 1", organization, filesPub.getContext().getRedactor());
-        attachment.setStartDate(LocalDate.now());
-        attachment.setEndDate(null);
+        attachment.setStartDate(LocalDate.now().atStartOfDay());
+        attachment.setEndDate((java.time.LocalDateTime) null);
         attachment.setStatus(ItemStatus.PUBLISHED);
         attachment = itemRepository.saveAndFlush(attachment);
         log.debug("==============> Saved attachment {}", attachment);
         News news5 = ObjTest.newNews("news 5", organization, esupLectureWay.getContext().getRedactor());
-        news5.setStartDate(LocalDate.now());
-        news5.setEndDate(LocalDate.now().plusMonths(1));
+        news5.setStartDate(LocalDate.now().atStartOfDay());
+        news5.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news5.setStatus(ItemStatus.PUBLISHED);
         news5 = itemRepository.saveAndFlush(news5);
         News news6 = ObjTest.newNews("news 6", organization, esupLectureWay.getContext().getRedactor());
-        news6.setStartDate(LocalDate.now().minusDays(1));
-        news6.setEndDate(LocalDate.now().plusMonths(1));
+        news6.setStartDate(LocalDate.now().minusDays(1).atStartOfDay());
+        news6.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news6.setStatus(ItemStatus.PUBLISHED);
         news6 = itemRepository.saveAndFlush(news6);
         savedFlash1 = ObjTest.newFlash("flash 1", organization, flashInfo1.getContext().getRedactor());
         savedFlash1.setStatus(ItemStatus.PUBLISHED);
-        savedFlash1.setStartDate(LocalDate.now().minusDays(1));
-        savedFlash1.setEndDate(LocalDate.now().plusMonths(1));
+        savedFlash1.setStartDate(LocalDate.now().minusDays(1).atStartOfDay());
+        savedFlash1.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         savedFlash1 = itemRepository.saveAndFlush(savedFlash1);
 
         Thread.sleep(1000);
         savedFlash2 = ObjTest.newFlash("flash 2", organization, flashInfo2.getContext().getRedactor());
         savedFlash2.setStatus(ItemStatus.PUBLISHED);
-        savedFlash2.setStartDate(LocalDate.now());
-        savedFlash2.setEndDate(LocalDate.now().plusMonths(2));
+        savedFlash2.setStartDate(LocalDate.now().atStartOfDay());
+        savedFlash2.setEndDate(LocalDate.now().plusMonths(2).atTime(23, 59));
         savedFlash2 = itemRepository.saveAndFlush(savedFlash2);
         int nbModif = itemRepository.publishScheduled();
         // test news1 SCHEDULED => PUBLISHED + update datemodification and move it to First news in order
@@ -428,7 +428,7 @@ public class PublishControllerTest {
             .andExpect(xpath("/actualites/items/item[1]/article/description").string(savedNews1.getSummary()))
             .andExpect(xpath("/actualites/items/item[1]/article/pubDate").string(
                     DateTimeFormatter.RFC_1123_DATE_TIME.withZone(ZoneId.systemDefault())
-                            .format(savedNews1.getStartDate().atStartOfDay(ZoneId.systemDefault()))))
+                            .format(savedNews1.getStartDate().atZone(ZoneId.systemDefault()))))
             .andExpect(xpath("/actualites/items/item[2]/article/title").string(savedNews2.getTitle()))
             .andExpect(xpath("/actualites/items/item[3]/article/title").string(savedNews3.getTitle()))
             .andExpect(xpath("/actualites/items/item/visibility").exists())

@@ -32,6 +32,34 @@ class DateUtils {
     }
   }
 
+  convertLocalDateTimeFromServer(date) {
+    if (date) {
+      const [datePart, timePart = '00:00'] = date.split('T')
+      const [year, month, day] = datePart.split('-').map(Number)
+      const [hour, minute] = timePart.split(':').map(Number)
+      return new Date(year, month - 1, day, hour, minute)
+    }
+    return null
+  }
+
+  convertLocalDateTimeToServer(date) {
+    if (date) {
+      const parseDate = new Date(date)
+      const pad = value => value.toString().padStart(2, '0')
+      return `${parseDate.getFullYear()}-${pad(parseDate.getMonth() + 1)}-${pad(parseDate.getDate())}T${pad(parseDate.getHours())}:${pad(parseDate.getMinutes())}`
+    }
+    return null
+  }
+
+  endOfDay(date) {
+    if (date) {
+      const result = new Date(date)
+      result.setHours(23, 59, 0, 0)
+      return result
+    }
+    return null
+  }
+
   addDaysToLocalDate(date, nbDays) {
     if (date && toString.call(date) === '[object Date]' && !Number.isNaN(nbDays) && typeof nbDays === 'number') {
       const tmp = new Date(date.getTime() + nbDays * 24 * 60 * 60 * 1000)

@@ -22,7 +22,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @ToString(callSuper=true)
 public class AttachmentDTO extends ItemDTO implements Serializable {
@@ -48,7 +48,7 @@ public class AttachmentDTO extends ItemDTO implements Serializable {
      * @param lastUpdateBy
      */
     public AttachmentDTO(@NotNull final Long modelId, @NotNull final String title, @NotNull final String enclosure,
-                         @NotNull final LocalDate startDate, final LocalDate endDate,
+                          @NotNull final LocalDateTime startDate, final LocalDateTime endDate,
                          final Instant validatedDate, final SubjectDTO validatedBy, @NotNull final ItemStatus status,
                          @NotNull final String summary, final boolean rssAllowed, final boolean highlight, @NotNull final OrganizationDTO organization,
                          @NotNull final RedactorDTO redactor, @NotNull final Instant creationDate, final Instant lastUpdateDate,

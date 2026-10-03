@@ -152,13 +152,13 @@ export default {
       this.setItemValidated(!this.formValidator.hasError())
     },
     formatDateToString(date) {
-      return DateUtils.convertLocalDateToServer(date)
+      return DateUtils.convertLocalDateTimeToServer(date)
     },
     formatDateToIntString(date) {
       return DateUtils.formatDateToShortIntString(date, store.getLanguage)
     },
     formatStringToDate(date) {
-      return DateUtils.convertLocalDateFromServer(date)
+      return DateUtils.convertLocalDateTimeFromServer(date)
     },
     getCssFileFromType(fileType, fileName) {
       return UploadUtils.getCssFileFromType(fileType, fileName)
@@ -270,10 +270,11 @@ export default {
           <input
             id="startDate"
             v-model="itemStartDate"
-            type="date"
+            type="datetime-local"
+            step="3600"
             class="form-control"
             name="startDate"
-            placeholder="jj/mm/aaaa"
+            placeholder="jj/mm/aaaa --:--"
             required
             :min="formatDateToString(minDate)"
             :max="formatDateToString(startMaxDate)"
@@ -305,10 +306,11 @@ export default {
             id="endDate"
             v-model="itemEndDate"
             v-tooltip="publisher.context.redactor.optionalPublishTime ? $t('attachment.detail.unlimitedEndDate') : ''"
-            type="date"
+            type="datetime-local"
+            step="3600"
             class="form-control"
             name="endDate"
-            placeholder="jj/mm/aaaa"
+            placeholder="jj/mm/aaaa --:--"
             :min="formatDateToString(endMinDate)"
             :max="formatDateToString(maxDate)"
             :required="!publisher.context.redactor.optionalPublishTime"

@@ -245,8 +245,8 @@ public class ContentResourceTest {
         sub = subscriberRepository.saveAndFlush(sub);
 
         News news1 = ObjTest.newNews("news 1", organization, publisher.getContext().getRedactor());
-        news1.setStartDate(LocalDate.now().minusDays(1));
-        news1.setEndDate(LocalDate.now().plusMonths(1));
+        news1.setStartDate(LocalDate.now().minusDays(1).atStartOfDay());
+        news1.setEndDate(LocalDate.now().plusMonths(1).atTime(23, 59));
         news1.setStatus(ItemStatus.PUBLISHED);
         content = new ContentDTO();
         content.setItem(news1);
@@ -304,8 +304,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setEndDate(null);
-        content.getItem().setStartDate(LocalDate.now().minusDays(1));
+        content.getItem().setEndDate((java.time.LocalDateTime) null);
+        content.getItem().setStartDate(LocalDate.now().minusDays(1).atStartOfDay());
 
         // Create the Item
         restContentMockMvc.perform(
@@ -330,8 +330,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().plusDays(1));
-        content.getItem().setEndDate(null);
+        content.getItem().setStartDate(LocalDate.now().plusDays(1).atStartOfDay());
+        content.getItem().setEndDate((java.time.LocalDateTime) null);
 
         // Create the Item
         restContentMockMvc.perform(
@@ -356,8 +356,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.PUBLISHED);
         content.setTargets(new ArrayList<SubscriberFormDTO>());
         content.setClassifications(new HashSet<ContextKey>());
@@ -374,8 +374,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().minusDays(1));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().minusDays(1).atTime(23, 59));
 
         // Create the Item
         restContentMockMvc.perform(
@@ -400,8 +400,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.DRAFT);
         content.setClassifications(null);
 
@@ -428,8 +428,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.DRAFT);
         content.setTargets(null);
 
@@ -456,8 +456,8 @@ public class ContentResourceTest {
         // Validate the database is empty
         assertThat(itemRepository.findAll(), hasSize(0));
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.DRAFT);
 
         // Create the Item
@@ -515,8 +515,8 @@ public class ContentResourceTest {
 
         Mockito.when(SecurityContextHolder.getContext().getAuthentication()).thenReturn(authUserSubLevelEditor);
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.PUBLISHED);
 
         // Create the Item
@@ -572,8 +572,8 @@ public class ContentResourceTest {
         content.getClassifications().clear();
         content.getClassifications().add(category2.getContextKey());
 
-        content.getItem().setStartDate(LocalDate.now().minusDays(7));
-        content.getItem().setEndDate(LocalDate.now().plusDays(7));
+        content.getItem().setStartDate(LocalDate.now().minusDays(7).atStartOfDay());
+        content.getItem().setEndDate(LocalDate.now().plusDays(7).atTime(23, 59));
         content.getItem().setStatus(ItemStatus.PUBLISHED);
 
         // Create the Item

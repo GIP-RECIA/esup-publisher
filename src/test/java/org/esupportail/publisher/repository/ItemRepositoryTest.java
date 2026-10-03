@@ -177,7 +177,7 @@ public class ItemRepositoryTest {
     public void testValidatedDateIsStoredWithoutTimezoneShift() {
         Instant authorDate = OffsetDateTime.parse("2020-02-09T12:10:12+02:00").toInstant();
         News item = new News("Titre timezone", "enclosure timezone", "body timezone",
-            LocalDate.now(), LocalDate.now().plusDays(1), authorDate, user1, DEFAULT_STATUS,
+            LocalDate.now().atStartOfDay(), LocalDate.now().plusDays(1).atStartOfDay(), authorDate, user1, DEFAULT_STATUS,
             "summary timezone", true, true, org1, redactor1);
 
         item.setValidatedDate(authorDate);
@@ -280,7 +280,7 @@ public class ItemRepositoryTest {
 				user1, DEFAULT_STATUS, "summary" + INDICE_1, true, true,
 				org1, redactor1);
 		repository.saveAndFlush(m1);
-		m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1));
+		m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1).toLocalDate().atTime(23, 59));
 		Assertions.assertThrows(jakarta.validation.ValidationException.class, () -> {
 			repository.saveAndFlush(m1);
 		});
@@ -293,7 +293,7 @@ public class ItemRepositoryTest {
             user1, DEFAULT_STATUS, "summary" + INDICE_1, true, true,
             org1, redactorOptionalEndDate);
         repository.saveAndFlush(m1);
-        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1));
+        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1).toLocalDate().atTime(23, 59));
 		Assertions.assertThrows(jakarta.validation.ValidationException.class, () -> {
 			repository.saveAndFlush(m1);
 		});
@@ -305,7 +305,7 @@ public class ItemRepositoryTest {
             user1, DEFAULT_STATUS, "summary" + INDICE_1, true, true,
             org1, redactorOptionalEndDate);
         repository.saveAndFlush(m1);
-        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d2));
+        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d2).toLocalDate().atTime(23, 59));
         repository.saveAndFlush(m1);
     }
 
@@ -370,7 +370,7 @@ public class ItemRepositoryTest {
 		assertThat(n1, equalTo(n2));
 
 		n2.setBody("UPDATE BODY");
-		n2.setEndDate(ObjTest.instantToLocalDate(ObjTest.d3));
+		n2.setEndDate(ObjTest.instantToLocalDate(ObjTest.d3).toLocalDate().atTime(23, 59));
 		n2.setStatus(DEFAULT_STATUS);
 		repository.save(n2);
 		log.info("After update : {}", n2);
@@ -397,7 +397,7 @@ public class ItemRepositoryTest {
     @Test
     public void testRequestArchiving() {
         News n1 = new News("Titre " + INDICE_A, "enclosure" + INDICE_A, "body"
-            + INDICE_A, LocalDate.now().minusDays(7), LocalDate.now().minusDays(1),
+            + INDICE_A, LocalDate.now().minusDays(7).atStartOfDay(), LocalDate.now().minusDays(1).atStartOfDay(),
             ObjTest.d2, user1, ItemStatus.PUBLISHED, "summary"
             + INDICE_A, true, true, org2, redactor2);
 
@@ -416,7 +416,7 @@ public class ItemRepositoryTest {
     @Test
     public void testRequestArchivingOptionalDate() {
         News n1 = new News("Titre " + INDICE_A, "enclosure" + INDICE_A, "body"
-            + INDICE_A, LocalDate.now().minusDays(7), null,
+            + INDICE_A, LocalDate.now().minusDays(7).atStartOfDay(), null,
             ObjTest.d2, user1, ItemStatus.PUBLISHED, "summary"
             + INDICE_A, true, true, org2, redactorOptionalEndDate);
 
@@ -434,7 +434,7 @@ public class ItemRepositoryTest {
     @Test
     public void testRequestScheduledPublished() {
         News n1 = new News("Titre " + INDICE_A, "enclosure" + INDICE_A, "body"
-            + INDICE_A, LocalDate.now().minusDays(1), LocalDate.now().plusDays(1),
+            + INDICE_A, LocalDate.now().minusDays(1).atStartOfDay(), LocalDate.now().plusDays(1).atStartOfDay(),
             ObjTest.d2, user1, ItemStatus.SCHEDULED, "summary"
             + INDICE_A, true, true, org2, redactor2);
 
@@ -454,7 +454,7 @@ public class ItemRepositoryTest {
     @Test
     public void testRequestScheduledPublishedOptionalDate() {
         News n1 = new News("Titre " + INDICE_A, "enclosure" + INDICE_A, "body"
-            + INDICE_A, LocalDate.now().minusDays(1), null,
+            + INDICE_A, LocalDate.now().minusDays(1).atStartOfDay(), null,
             ObjTest.d2, user1, ItemStatus.SCHEDULED, "summary"
             + INDICE_A, true, true, org2, redactorOptionalEndDate);
 

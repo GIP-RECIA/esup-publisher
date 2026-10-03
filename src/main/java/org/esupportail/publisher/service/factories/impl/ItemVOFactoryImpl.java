@@ -78,7 +78,7 @@ public class ItemVOFactoryImpl implements ItemVOFactory {
                 }
             }
             article.setDescription(item.getSummary());
-            article.setPubDate(item.getStartDate().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            article.setPubDate(item.getStartDate().atZone(ZoneId.systemDefault()).toInstant());
             article.setGuid(item.getId().hashCode());
             article.setCategories(new ArrayList<String>());
             for (AbstractClassification classif: classifications) {
@@ -91,7 +91,7 @@ public class ItemVOFactoryImpl implements ItemVOFactory {
 //            }
 
             article.setCreator(item.getCreatedBy().getDisplayName());
-            article.setDate(item.getStartDate().atStartOfDay(ZoneId.systemDefault()).toInstant());
+            article.setDate(item.getStartDate().atZone(ZoneId.systemDefault()).toInstant());
             article.setFiles(new ArrayList<LinkedFileVO>());
             for (LinkedFileItem linkedFile: linkedFiles) {
                 if (linkedFile.getUri() != null && !linkedFile.getUri().isEmpty()) {
@@ -104,7 +104,7 @@ public class ItemVOFactoryImpl implements ItemVOFactory {
             }
             vo.setArticle(article);
             vo.setCreator(item.getCreatedBy().getId().getKeyId());
-            vo.setPubDate(ISO8601Adapter.marshal(item.getStartDate().atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime().toInstant()));
+            vo.setPubDate(ISO8601Adapter.marshal(item.getStartDate().atZone(ZoneId.systemDefault()).toOffsetDateTime().toInstant()));
             vo.setCreatedDate(ISO8601Adapter.marshal(item.getCreatedDate()));
             if (item.getLastModifiedDate() != null)
                 vo.setModifiedDate(ISO8601Adapter.marshal(item.getLastModifiedDate().truncatedTo(ChronoUnit.MILLIS)));

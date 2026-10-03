@@ -34,7 +34,7 @@ import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import org.esupportail.publisher.domain.util.CstPropertiesLength;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @author GIP RECIA - Julien Gribonvald 18 juin 2014
@@ -81,8 +81,8 @@ public class Resource extends AbstractItem implements Serializable {
      * @param redactor
      */
     public Resource(final String title, final String enclosure,
-                    final String ressourceUrl, final LocalDate startDate,
-                    final LocalDate endDate, final Instant validatedDate,
+                    final String ressourceUrl, final LocalDateTime startDate,
+                    final LocalDateTime endDate, final Instant validatedDate,
                     final User validatedBy, final ItemStatus status,
                     final String summary, final boolean rssAllowed,
                     final boolean highlight, final Organization organization, final Redactor redactor) {

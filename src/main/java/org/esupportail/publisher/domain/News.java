@@ -22,7 +22,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -79,7 +79,7 @@ public class News extends AbstractItem implements Serializable {
      * @param redactor
      */
     public News(final String title, final String enclosure, final String body,
-                final LocalDate startDate, final LocalDate endDate,
+                final LocalDateTime startDate, final LocalDateTime endDate,
                 final Instant validatedDate, final User validatedBy,
                 final ItemStatus status, final String summary, final boolean rssAllowed,
                 final boolean highlight, final Organization organization, final Redactor redactor) {

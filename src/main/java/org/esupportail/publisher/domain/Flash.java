@@ -31,7 +31,7 @@ import lombok.NonNull;
 import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @author GIP RECIA - Julien Gribonvald 18 juin 2014
@@ -80,7 +80,7 @@ public class Flash extends AbstractItem implements Serializable {
      * @param redactor
      */
     public Flash(final String title, final String enclosure, final String body,
-                 final LocalDate startDate, final LocalDate endDate,
+                  final LocalDateTime startDate, final LocalDateTime endDate,
                  final Instant validatedDate, final User validatedBy,
                  final ItemStatus status, final String summary, final boolean rssAllowed,
                  final boolean highlight, final Organization organization, final Redactor redactor) {

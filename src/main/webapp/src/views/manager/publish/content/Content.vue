@@ -146,7 +146,7 @@ export default {
       this.endMinDate = DateUtils.addDaysToLocalDate(this.today, 0)
       this.defaultMaxDuration
         = this.publisher.context.redactor.nbDaysMaxDuration > 0 ? this.publisher.context.redactor.nbDaysMaxDuration : 365
-      this.maxDate = DateUtils.addDaysToLocalDate(this.today, this.defaultMaxDuration)
+      this.maxDate = DateUtils.endOfDay(DateUtils.addDaysToLocalDate(this.today, this.defaultMaxDuration))
       // Pas de limite supérieure à la date de début
       this.startMaxDate = null
 
@@ -209,7 +209,7 @@ export default {
       const item = {
         title: null,
         enclosure: null,
-        endDate: this.publisher.context.redactor.optionalPublishTime ? null : next4weeks,
+        endDate: this.publisher.context.redactor.optionalPublishTime ? null : DateUtils.endOfDay(next4weeks),
         startDate: tomorrow,
         validatedBy: null,
         validatedDate: null,
@@ -241,7 +241,7 @@ export default {
         case 'FLASH':
           item.type = 'FLASH'
           item.body = null
-          item.endDate = this.publisher.context.redactor.optionalPublishTime ? null : DateUtils.addDaysToLocalDate(this.today, 14)
+          item.endDate = this.publisher.context.redactor.optionalPublishTime ? null : DateUtils.endOfDay(DateUtils.addDaysToLocalDate(this.today, 14))
           break
         case 'ATTACHMENT':
           item.type = 'ATTACHMENT'
@@ -280,7 +280,7 @@ export default {
     },
     updateMaxDate(item) {
       if (CommonUtils.isDefined(item) && CommonUtils.isDefined(item.type) && CommonUtils.isDefined(item.startDate)) {
-        this.maxDate = DateUtils.addDaysToLocalDate(item.startDate, this.defaultMaxDuration)
+        this.maxDate = DateUtils.endOfDay(DateUtils.addDaysToLocalDate(item.startDate, this.defaultMaxDuration))
         this.endMinDate = item.startDate
       }
     },

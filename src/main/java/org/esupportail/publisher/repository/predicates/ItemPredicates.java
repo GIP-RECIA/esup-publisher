@@ -18,7 +18,7 @@
  */
 package org.esupportail.publisher.repository.predicates;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.EnumSet;
 
@@ -229,7 +229,7 @@ public final class ItemPredicates {
     }
 
     private static Predicate itemsEndDateOlderThanNMonth(final int nmonth) {
-        return qItem.endDate.isNotNull().and(qItem.endDate.before(LocalDate.now().minusMonths(nmonth)));
+        return qItem.endDate.isNotNull().and(qItem.endDate.before(LocalDateTime.now().minusMonths(nmonth)));
     }
 
     public static Predicate itemsOwnedOfOrganizationWithoutClassif(final UserDTO user, final long orgId) {
@@ -237,6 +237,6 @@ public final class ItemPredicates {
     }
 
     public static Predicate excludeItemsWithEndDateBeforeNow() {
-        return qItem.endDate.isNull().or(qItem.endDate.after(LocalDate.now().minusMonths(1)));
+        return qItem.endDate.isNull().or(qItem.endDate.after(LocalDateTime.now().minusMonths(1)));
     }
 }
