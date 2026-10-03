@@ -118,7 +118,7 @@ public class PublisherResource {
             model.setPermissionType(publisher.getPermissionType());
             model.setDefaultDisplayOrder(publisher.getDefaultDisplayOrder());
             model.setUsed(publisher.isUsed());
-            publisherRepository.save(publisher);
+            publisherRepository.save(model);
             return ResponseEntity.ok().build();
         }
 

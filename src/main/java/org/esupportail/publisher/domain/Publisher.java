@@ -110,6 +110,9 @@ public class Publisher extends AbstractAuditingEntity implements IContext,
     @Column(length = 1, nullable = false, name = "do_highlight")
     private boolean doHighlight = true;
 
+    @Column(length = 1, nullable = false, name = "right_to_disconnect_enabled")
+    private boolean rightToDisconnectEnabled = true;
+
 	public Publisher() {
 		super();
 	}

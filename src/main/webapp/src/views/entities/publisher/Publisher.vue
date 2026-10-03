@@ -25,6 +25,7 @@ export default {
         displayOrder: 0,
         hasSubPermsManagement: true,
         doHighlight: true,
+        rightToDisconnectEnabled: true,
         id: null,
       },
       deleteModal: null,
@@ -195,6 +196,7 @@ export default {
         displayOrder: 0,
         hasSubPermsManagement: true,
         doHighlight: true,
+        rightToDisconnectEnabled: true,
         id: null,
       }
     },
@@ -391,6 +393,17 @@ export default {
                   class="form-check-input d-block mx-auto"
                   name="used"
                   value="true"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="rightToDisconnectEnabled" class="control-label">{{ $t('publisher.rightToDisconnectEnabled') }}</label>
+                <input
+                  id="rightToDisconnectEnabled"
+                  v-model="publisher.rightToDisconnectEnabled"
+                  type="checkbox"
+                  class="form-check-input d-block mx-auto"
+                  name="rightToDisconnectEnabled"
                 >
               </div>
 

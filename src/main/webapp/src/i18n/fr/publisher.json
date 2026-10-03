@@ -19,6 +19,7 @@
     },
     "displayName": "Contexte de publication",
     "used": "Autoriser l'utilisation du contexte",
+    "rightToDisconnectEnabled": "Activer le droit à la déconnexion",
     "displayOrder": "Position",
     "permissionType": "Type de permission",
     "defaultDisplayOrder": "Ordre d'affichage des rubriques",

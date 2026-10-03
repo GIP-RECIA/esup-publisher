@@ -23,6 +23,8 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
@@ -34,6 +36,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import org.esupportail.publisher.domain.enums.ContextType;
+import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
 import org.esupportail.publisher.domain.util.CstPropertiesLength;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -89,6 +92,10 @@ public class Organization extends AbstractAuditingEntity implements IContext, Se
 
 	@Column(length = 1, nullable = false, name = "allow_notifications")
 	private boolean allowNotifications;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, name = "school_holiday_zone", length = 16)
+    private SchoolHolidayZone schoolHolidayZone = SchoolHolidayZone.ORLEANS_TOURS;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "T_ENTITY_IDENTIFIERS", uniqueConstraints = @UniqueConstraint(columnNames = "identifiers"))
