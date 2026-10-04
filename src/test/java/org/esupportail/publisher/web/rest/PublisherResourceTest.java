@@ -18,6 +18,9 @@ package org.esupportail.publisher.web.rest;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,6 +45,7 @@ import org.esupportail.publisher.domain.Redactor;
 import org.esupportail.publisher.domain.User;
 import org.esupportail.publisher.domain.enums.DisplayOrderType;
 import org.esupportail.publisher.domain.enums.PermissionClass;
+import org.esupportail.publisher.domain.enums.PermissionType;
 import org.esupportail.publisher.repository.ObjTest;
 import org.esupportail.publisher.repository.OrganizationRepository;
 import org.esupportail.publisher.repository.PublisherRepository;
@@ -108,6 +112,8 @@ public class PublisherResourceTest {
 
     private MockMvc restPublisherMockMvc;
 
+    private PublisherResource publisherResource;
+
     private Organization organization;
     private OrganizationReaderRedactorKey context;
     private Redactor redactor;
@@ -121,7 +127,7 @@ public class PublisherResourceTest {
         OrganizationResource organizationResource = new OrganizationResource();
         ReaderResource readerResource = new ReaderResource();
         RedactorResource redactorResource = new RedactorResource();
-        PublisherResource publisherResource = new PublisherResource();
+        publisherResource = new PublisherResource();
         PublisherService publisherService = new PublisherService();
         ReflectionTestUtils.setField(organizationResource, "organizationRepository", organizationRepository);
         ReflectionTestUtils.setField(readerResource, "readerRepository", readerRepository);
@@ -263,6 +269,70 @@ public class PublisherResourceTest {
         assertThat(testPublisher.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
         assertThat(testPublisher.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
 
+    }
+
+    @Test
+    @Transactional
+    public void managerUpdatePublisherPreservesAdminOnlyFields() throws Exception {
+        publisher.setRightToDisconnectEnabled(true);
+        publisherRepository.saveAndFlush(publisher);
+
+        Publisher update = publisherUpdate();
+        update.setRightToDisconnectEnabled(false);
+        useRoleForPublisherUpdate(PermissionType.MANAGER, AuthoritiesConstants.USER);
+
+        restPublisherMockMvc.perform(put("/api/publishers").contentType(
+            TestUtil.APPLICATION_JSON_UTF8).content(
+            TestUtil.convertObjectToJsonBytes(update)))
+            .andExpect(status().isOk());
+
+        Publisher saved = publisherRepository.findById(publisher.getId()).orElseThrow();
+        assertThat(saved.getDisplayName(), equalTo(DEFAULT_PUBLISHER_NAME));
+        assertThat(saved.getDisplayOrder(), equalTo(DEFAULT_DISPLAY_ORDER));
+        assertThat(saved.isHasSubPermsManagement(), equalTo(DEFAULT_BOOLEAN));
+        assertThat(saved.isDoHighlight(), equalTo(DEFAULT_BOOLEAN));
+        assertThat(saved.isRightToDisconnectEnabled(), equalTo(true));
+        assertThat(saved.getPermissionType(), equalTo(UPDATED_PERMISSION_CLASS));
+        assertThat(saved.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
+        assertThat(saved.isUsed(), equalTo(UPDATED_BOOLEAN));
+    }
+
+    @Test
+    @Transactional
+    public void adminUpdatePublisherCanChangeRightToDisconnect() throws Exception {
+        publisher.setRightToDisconnectEnabled(true);
+        publisherRepository.saveAndFlush(publisher);
+
+        Publisher update = publisherUpdate();
+        update.setRightToDisconnectEnabled(false);
+        useRoleForPublisherUpdate(PermissionType.ADMIN, AuthoritiesConstants.ADMIN);
+
+        restPublisherMockMvc.perform(put("/api/publishers").contentType(
+            TestUtil.APPLICATION_JSON_UTF8).content(
+            TestUtil.convertObjectToJsonBytes(update)))
+            .andExpect(status().isOk());
+
+        Publisher saved = publisherRepository.findById(publisher.getId()).orElseThrow();
+        assertThat(saved.isRightToDisconnectEnabled(), equalTo(false));
+        assertThat(saved.getDisplayName(), equalTo(UPDATED_PUBLISHER_NAME));
+    }
+
+    private Publisher publisherUpdate() {
+        Publisher update = new Publisher(organization, reader, redactor, UPDATED_PUBLISHER_NAME,
+            UPDATED_PERMISSION_CLASS, UPDATED_BOOLEAN, UPDATED_BOOLEAN, UPDATED_BOOLEAN);
+        update.setId(publisher.getId());
+        update.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+        update.setDefaultDisplayOrder(UPDATED_DEFAULT_DISPLAY_ORDER);
+        return update;
+    }
+
+    private void useRoleForPublisherUpdate(PermissionType permissionType, String authority) {
+        IPermissionService mockedPermissionService = mock(IPermissionService.class);
+        when(mockedPermissionService.getRoleOfUserInContext(any(Authentication.class), any()))
+            .thenReturn(permissionType);
+        ReflectionTestUtils.setField(publisherResource, "permissionService", mockedPermissionService);
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(
+            "user", "password", authority));
     }
 
     @Test
