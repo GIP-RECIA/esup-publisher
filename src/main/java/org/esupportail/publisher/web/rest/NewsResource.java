@@ -30,8 +30,6 @@ import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.service.FileService;
 import org.esupportail.publisher.web.rest.util.PaginationUtil;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
@@ -45,15 +43,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing News.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class NewsResource {
-
-    private final Logger log = LoggerFactory.getLogger(NewsResource.class);
 
     @Inject
     private NewsRepository newsRepository;

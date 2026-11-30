@@ -28,8 +28,6 @@ import org.esupportail.publisher.domain.Reader;
 import org.esupportail.publisher.repository.ReaderRepository;
 import org.esupportail.publisher.security.SecurityConstants;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -42,15 +40,15 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.swing.text.html.Option;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing Reader.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class ReaderResource {
-
-    private final Logger log = LoggerFactory.getLogger(ReaderResource.class);
 
     @Inject
     private ReaderRepository readerRepository;

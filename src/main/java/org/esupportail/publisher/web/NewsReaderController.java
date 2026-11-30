@@ -28,8 +28,6 @@ import org.esupportail.publisher.service.PagingService;
 import org.esupportail.publisher.service.ViewService;
 import org.esupportail.publisher.service.exceptions.ObjectNotFoundException;
 import org.esupportail.publisher.web.rest.vo.Actualite;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,13 +38,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
 @Data
 @RestController
 @RequestMapping("/news")
+@Slf4j
 public class NewsReaderController {
-
-    private static final Logger log = LoggerFactory.getLogger(NewsReaderController.class);
 
     @Inject
     private NewsReaderService newsReaderService;

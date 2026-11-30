@@ -20,8 +20,7 @@ import org.apereo.cas.client.session.HashMapBackedSessionMappingStorage;
 import org.apereo.cas.client.session.SessionMappingStorage;
 import org.apereo.cas.client.util.CommonUtils;
 import org.apereo.cas.client.util.XmlUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,6 +44,7 @@ import java.util.zip.Inflater;
  * @since 3.1.12
  *
  */
+@Slf4j
 public final class CustomSingleSignOutHandler {
 
     private String safeGetParameter(HttpServletRequest request, String parameterName) {
@@ -61,9 +61,6 @@ public final class CustomSingleSignOutHandler {
     public final static String DEFAULT_RELAY_STATE_PARAMETER_NAME = "RelayState";
 
     private final static int DECOMPRESSION_FACTOR = 10;
-
-    /** Logger instance */
-    private final Logger logger = LoggerFactory.getLogger(getClass());
 
     /** Mapping of token IDs and session IDs to HTTP sessions */
     private SessionMappingStorage sessionMappingStorage = new HashMapBackedSessionMappingStorage();
@@ -155,7 +152,7 @@ public final class CustomSingleSignOutHandler {
             CommonUtils.assertNotNull(this.casServerUrlPrefix, "casServerUrlPrefix cannot be null.");
 
             if (CommonUtils.isBlank(this.casServerUrlPrefix)) {
-                logger.warn("Front Channel single sign out redirects are disabled when the 'casServerUrlPrefix' value is not set.");
+                log.warn("Front Channel single sign out redirects are disabled when the 'casServerUrlPrefix' value is not set.");
             }
 
             if (this.artifactParameterOverPost) {
@@ -214,17 +211,17 @@ public final class CustomSingleSignOutHandler {
      */
     public boolean process(final HttpServletRequest request, final HttpServletResponse response) {
         if (isTokenRequest(request)) {
-            logger.trace("Received a token request");
+            log.trace("Received a token request");
             recordSession(request);
             return true;
 
         } else if (isBackChannelLogoutRequest(request)) {
-            logger.trace("Received a back channel logout request");
+            log.trace("Received a back channel logout request");
             destroySession(request);
             return false;
 
         } else if (isFrontChannelLogoutRequest(request)) {
-            logger.trace("Received a front channel logout request");
+            log.trace("Received a front channel logout request");
             destroySession(request);
             // redirection url to the CAS server
             final String redirectionUrl = computeRedirectionToServer(request);
@@ -232,13 +229,13 @@ public final class CustomSingleSignOutHandler {
                 try {
                     response.sendRedirect(redirectionUrl);
                 } catch (IOException e) {
-                    logger.warn("Unable to redirect the front-channel CAS logout request", e);
+                    log.warn("Unable to redirect the front-channel CAS logout request", e);
                 }
             }
             return false;
 
         } else {
-            logger.trace("Ignoring URI for logout: {}", request.getRequestURI());
+            log.trace("Ignoring URI for logout: {}", request.getRequestURI());
             return true;
         }
     }
@@ -253,12 +250,12 @@ public final class CustomSingleSignOutHandler {
         final HttpSession session = request.getSession(this.eagerlyCreateSessions);
 
         if (session == null) {
-            logger.debug("No session currently exists (and none created).  Cannot record session information for single sign out.");
+            log.debug("No session currently exists (and none created).  Cannot record session information for single sign out.");
             return;
         }
 
         final String token = safeGetParameter(request, this.artifactParameterName, this.safeParameters);
-        logger.debug("Recording session for token {}", token);
+        log.debug("Recording session for token {}", token);
 
         try {
             this.sessionMappingStorage.removeBySessionById(session.getId());
@@ -289,7 +286,7 @@ public final class CustomSingleSignOutHandler {
             // decode the bytes into a String
             return new String(result, 0, resultLength, "UTF-8");
         } catch (final Exception e) {
-            logger.error("Unable to decompress logout message", e);
+            log.error("Unable to decompress logout message", e);
             throw new RuntimeException(e);
         } finally {
             if (decompresser != null) {
@@ -312,7 +309,7 @@ public final class CustomSingleSignOutHandler {
         } else {
             logoutMessage = safeGetParameter(request, this.logoutParameterName, this.safeParameters);
         }
-        logger.trace("Logout request:\n{}", logoutMessage);
+        log.trace("Logout request:\n{}", logoutMessage);
 
         final String token = XmlUtils.getTextForElement(logoutMessage, "SessionIndex");
         if (CommonUtils.isNotBlank(token)) {
@@ -321,12 +318,12 @@ public final class CustomSingleSignOutHandler {
             if (session != null) {
                 String sessionID = session.getId();
 
-                logger.debug("Invalidating session [{}] for token [{}]", sessionID, token);
+                log.debug("Invalidating session [{}] for token [{}]", sessionID, token);
 
                 try {
                     session.invalidate();
                 } catch (final IllegalStateException e) {
-                    logger.debug("Error invalidating session.", e);
+                    log.debug("Error invalidating session.", e);
                 }
                 this.logoutStrategy.logout(request);
             }
@@ -354,7 +351,7 @@ public final class CustomSingleSignOutHandler {
             buffer.append("=");
             buffer.append(CommonUtils.urlEncode(relayStateValue));
             final String redirectUrl = buffer.toString();
-            logger.debug("Redirection url to the CAS server: {}", redirectUrl);
+            log.debug("Redirection url to the CAS server: {}", redirectUrl);
             return redirectUrl;
         }
         return null;
@@ -394,7 +391,7 @@ public final class CustomSingleSignOutHandler {
             try {
                 request.logout();
             } catch (final ServletException e) {
-                logger.debug("Error performing request.logout.");
+                log.debug("Error performing request.logout.");
             }
         }
     }

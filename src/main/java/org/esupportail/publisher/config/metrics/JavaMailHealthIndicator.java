@@ -15,21 +15,19 @@
  */
 package org.esupportail.publisher.config.metrics;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.health.contributor.AbstractHealthIndicator;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.util.Assert;
 
 import jakarta.mail.MessagingException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * SpringBoot Actuator HealthIndicator check for JavaMail.
  */
+@Slf4j
 public class JavaMailHealthIndicator extends AbstractHealthIndicator {
-
-    private final Logger log = LoggerFactory.getLogger(JavaMailHealthIndicator.class);
 
     private JavaMailSenderImpl javaMailSender;
 

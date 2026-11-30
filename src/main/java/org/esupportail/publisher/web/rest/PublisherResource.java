@@ -35,8 +35,6 @@ import org.esupportail.publisher.web.rest.dto.ActionDTO;
 import com.google.common.collect.Lists;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -50,15 +48,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing Publisher.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class PublisherResource {
-
-    private final Logger log = LoggerFactory.getLogger(PublisherResource.class);
 
     @Inject
     private PublisherRepository publisherRepository;

@@ -29,8 +29,6 @@ import org.esupportail.publisher.config.apidoc.customizer.JHipsterOpenApiCustomi
 
 import io.swagger.v3.oas.models.info.Info;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springdoc.core.models.GroupedOpenApi.Builder;
 import org.springdoc.core.customizers.ActuatorOpenApiCustomizer;
@@ -45,6 +43,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * OpenApi Groups configuration.
@@ -54,6 +53,7 @@ import org.springframework.context.annotation.Profile;
  */
 @Configuration
 @Profile(Constants.SPRING_PROFILE_API_DOCS)
+@Slf4j
 public class JHipsterSpringDocGroupsConfiguration {
 
     public static final String MANAGEMENT_GROUP_NAME = "management";
@@ -64,8 +64,6 @@ public class JHipsterSpringDocGroupsConfiguration {
 
     static final String MANAGEMENT_TITLE_SUFFIX = "Management API";
     static final String MANAGEMENT_DESCRIPTION = "Management endpoints documentation";
-
-    private final Logger log = LoggerFactory.getLogger(JHipsterSpringDocGroupsConfiguration.class);
 
     private final ESUPPublisherProperties properties;
 

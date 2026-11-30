@@ -21,8 +21,6 @@ import org.esupportail.publisher.domain.Category;
 import org.esupportail.publisher.repository.CategoryRepository;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.security.UserContextLoaderService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -36,15 +34,15 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing Category.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class CategoryResource {
-
-    private final Logger log = LoggerFactory.getLogger(CategoryResource.class);
 
     @Inject
     private CategoryRepository categoryRepository;

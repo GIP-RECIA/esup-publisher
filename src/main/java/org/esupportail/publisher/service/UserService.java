@@ -41,8 +41,6 @@ import org.esupportail.publisher.web.rest.dto.PermOnCtxDTO;
 import org.esupportail.publisher.web.rest.dto.PermissionDTO;
 import org.esupportail.publisher.web.rest.dto.SubjectKeyDTO;
 import org.esupportail.publisher.web.rest.dto.UserDTO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,15 +48,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mysema.commons.lang.Pair;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Service class for managing users.
  */
 @Service
 @Transactional
+@Slf4j
 public class UserService {
-
-	private final Logger log = LoggerFactory.getLogger(UserService.class);
 
 	// @Inject
 	// private PasswordEncoder passwordEncoder;

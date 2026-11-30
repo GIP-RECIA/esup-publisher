@@ -17,8 +17,6 @@ package org.esupportail.publisher.config;
 
 import java.util.Properties;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.context.annotation.Bean;
@@ -26,14 +24,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.util.CollectionUtils;
+import lombok.extern.slf4j.Slf4j;
 
 @Configuration
 @AutoConfigureAfter({ESUPPublisherProperties.class, MailProperties.class})
+@Slf4j
 public class MailConfiguration{
 
     private static final String DEFAULT_HOST = "127.0.0.1";
-
-    private final Logger log = LoggerFactory.getLogger(MailConfiguration.class);
 
     @Bean
     public JavaMailSenderImpl javaMailSender(@NonNull MailProperties mailProperties) {

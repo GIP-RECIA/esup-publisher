@@ -32,22 +32,20 @@ import io.micrometer.core.instrument.TimeGauge;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.distribution.ValueAtPercentile;
 import io.micrometer.core.instrument.search.Search;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.boot.actuate.endpoint.web.annotation.WebEndpoint;
 import org.springframework.stereotype.Component;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * <p>JHipsterMetricsEndpoint class.</p>
  */
 @Component
 @WebEndpoint(id = "jhimetrics")
+@Slf4j
 public class JHipsterMetricsEndpoint {
 
     private final MeterRegistry meterRegistry;
-
-    private final Logger logger = LoggerFactory.getLogger(JHipsterMetricsEndpoint.class);
 
     /** Constant <code>MISSING_NAME_TAG_MESSAGE="Missing name tag for metric {}"</code> */
     public static final String MISSING_NAME_TAG_MESSAGE = "Missing name tag for metric {}";
@@ -220,7 +218,7 @@ public class JHipsterMetricsEndpoint {
                 }
                 resultsCache.get(name).put(key, counter.count());
             } else {
-                logger.warn(MISSING_NAME_TAG_MESSAGE, key);
+                log.warn(MISSING_NAME_TAG_MESSAGE, key);
             }
         });
 
@@ -232,7 +230,7 @@ public class JHipsterMetricsEndpoint {
                 resultsCache.putIfAbsent(name, new HashMap<>());
                 resultsCache.get(name).put(key, gauge.value());
             } else {
-                logger.warn(MISSING_NAME_TAG_MESSAGE, key);
+                log.warn(MISSING_NAME_TAG_MESSAGE, key);
             }
         });
         return resultsCache;

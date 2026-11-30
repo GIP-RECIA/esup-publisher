@@ -33,8 +33,6 @@ import org.esupportail.publisher.web.filter.CachingHttpHeadersFilter;
 import org.esupportail.publisher.web.filter.StaticResourcesProductionFilter;
 import org.esupportail.publisher.web.filter.gzip.GZipServletFilter;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -47,6 +45,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.http.MediaType;
+import lombok.extern.slf4j.Slf4j;
 
 ;
 
@@ -55,9 +54,8 @@ import org.springframework.http.MediaType;
  */
 @Configuration
 @AutoConfigureAfter(value={CacheConfiguration.class, FileUploadConfiguration.class})
+@Slf4j
 public class WebConfigurer implements ServletContextInitializer, WebServerFactoryCustomizer<WebServerFactory> {
-
-	private final Logger log = LoggerFactory.getLogger(WebConfigurer.class);
 
 	@Inject
 	private Environment env;

@@ -18,20 +18,18 @@ package org.esupportail.publisher.aop;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Pointcut;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 
 import jakarta.inject.Inject;
 import java.util.Arrays;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Aspect for logging execution of service and repository Spring components.
  */
 //@Aspect
+@Slf4j
 public class PermissionOnCreateAspect {
-
-    private final Logger log = LoggerFactory.getLogger(this.getClass());
 
     @Inject
     private Environment env;

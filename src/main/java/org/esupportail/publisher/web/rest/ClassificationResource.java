@@ -35,8 +35,6 @@ import org.esupportail.publisher.security.IPermissionService;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.service.HighlightedClassificationService;
 import org.esupportail.publisher.service.bean.HighlightedClassification;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -54,15 +52,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.google.common.collect.Lists;
 import com.querydsl.core.types.Predicate;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing AbstractClassification.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class ClassificationResource {
-
-    private final Logger log = LoggerFactory.getLogger(ClassificationResource.class);
 
     @Inject
     private ClassificationRepository<AbstractClassification> classificationRepository;

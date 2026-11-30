@@ -49,7 +49,9 @@ public class AsyncSpringLiquibase extends SpringLiquibase {
     /** Constant <code>SLOWNESS_MESSAGE="Warning, Liquibase took more than {} se"{trunked}</code> */
     public static final String SLOWNESS_MESSAGE = "Warning, Liquibase took more than {} seconds to start up!";
 
-    // named "logger" because there is already a field called "log" in "SpringLiquibase"
+    // named "logger", not "log": SpringLiquibase already declares a protected
+    // field "log" of a different type (liquibase.logging.Logger) - reusing
+    // "log" here would shadow it.
     private final Logger logger = LoggerFactory.getLogger(AsyncSpringLiquibase.class);
 
     private final Executor executor;

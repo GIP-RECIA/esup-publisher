@@ -27,8 +27,6 @@ import org.esupportail.publisher.annotation.ExcludeFromJacocoGeneratedReport;
 import org.esupportail.publisher.config.Constants;
 
 import com.google.common.base.Joiner;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.Banner.Mode;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -37,13 +35,13 @@ import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.SimpleCommandLinePropertySource;
+import lombok.extern.slf4j.Slf4j;
 
 @SpringBootApplication
 @EnableConfigurationProperties({ LiquibaseProperties.class, MailProperties.class})
 @ExcludeFromJacocoGeneratedReport
+@Slf4j
 public class Application {
-
-	private static final Logger log = LoggerFactory.getLogger(Application.class);
 
 	private final Environment env;
 

@@ -23,8 +23,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NonNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Created by jgribonvald on 03/06/16.
@@ -32,8 +30,6 @@ import org.slf4j.LoggerFactory;
 @Data
 @AllArgsConstructor
 public class ServiceUrlHelper {
-
-    private final Logger log = LoggerFactory.getLogger(ServiceUrlHelper.class);
 
     @NotNull
     @NonNull

@@ -33,8 +33,6 @@ import org.esupportail.publisher.service.ReadingStatisticsService;
 import org.esupportail.publisher.web.rest.dto.ActionDTO;
 import org.esupportail.publisher.web.rest.dto.ReadingStatisticsDTO;
 import org.esupportail.publisher.web.rest.util.PaginationUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -54,15 +52,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing Evaluator.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class ItemResource {
-
-    private final Logger log = LoggerFactory.getLogger(ItemResource.class);
 
     @Inject
     private ItemRepository<AbstractItem> itemRepository;

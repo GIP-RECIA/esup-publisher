@@ -33,8 +33,6 @@ import org.esupportail.publisher.service.bean.UserSearchs;
 import org.esupportail.publisher.service.exceptions.ObjectNotFoundException;
 import org.esupportail.publisher.service.factories.ContentDTOFactory;
 import org.esupportail.publisher.web.rest.dto.ContentDTO;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -47,6 +45,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing Evaluator.
@@ -54,9 +53,8 @@ import com.google.common.collect.Lists;
 
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class ContentResource {
-
-    private final Logger log = LoggerFactory.getLogger(ContentResource.class);
 
     @Inject
     private ContentService contentService;

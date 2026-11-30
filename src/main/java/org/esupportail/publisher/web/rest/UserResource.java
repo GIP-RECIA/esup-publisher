@@ -38,8 +38,6 @@ import org.esupportail.publisher.web.rest.dto.ValueResource;
 
 import com.google.common.collect.Lists;
 import io.micrometer.core.annotation.Timed;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -51,15 +49,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing users.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class UserResource {
-
-	private final Logger log = LoggerFactory.getLogger(UserResource.class);
 
 	@Inject
 	private UserRepository userRepository;

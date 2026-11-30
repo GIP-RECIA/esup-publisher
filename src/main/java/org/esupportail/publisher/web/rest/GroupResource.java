@@ -33,8 +33,6 @@ import org.esupportail.publisher.web.rest.dto.GroupDTO;
 import org.esupportail.publisher.web.rest.dto.SubjectDTO;
 
 import com.google.common.collect.Lists;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -42,15 +40,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * REST controller for managing users.
  */
 @RestController
 @RequestMapping("/api")
+@Slf4j
 public class GroupResource {
-
-	private final Logger log = LoggerFactory.getLogger(GroupResource.class);
 
 	@Inject
 	private IExternalGroupDao groupDao;

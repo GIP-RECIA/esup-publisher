@@ -36,8 +36,6 @@ import org.esupportail.publisher.domain.enums.SubjectType;
 import org.esupportail.publisher.domain.enums.SubscribeType;
 import org.esupportail.publisher.domain.enums.WritingFormat;
 import org.esupportail.publisher.domain.enums.WritingMode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -51,8 +49,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/enums")
 public class EnumsResource {
-
-	private final Logger log = LoggerFactory.getLogger(EnumsResource.class);
 
     protected enum enumList {
         AccessType, ContextType, ClassificationDecorType, DisplayOrderType, FilterType, ItemStatus, ItemType, OperatorType, PermissionClass, PermissionType,
