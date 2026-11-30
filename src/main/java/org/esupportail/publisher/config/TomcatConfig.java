@@ -16,6 +16,7 @@
 package org.esupportail.publisher.config;
 
 import org.apache.catalina.Context;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.tomcat.TomcatContextCustomizer;
 import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.servlet.ServletWebServerFactory;
@@ -26,6 +27,7 @@ import org.springframework.context.annotation.Configuration;
  * Created by jgribonvald on 25/01/16.
  */
 @Configuration
+@ConditionalOnClass(TomcatServletWebServerFactory.class)
 public class TomcatConfig {
 
     @Bean
