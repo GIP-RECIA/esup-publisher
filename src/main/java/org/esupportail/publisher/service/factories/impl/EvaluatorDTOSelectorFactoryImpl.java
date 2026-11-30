@@ -27,6 +27,7 @@ import org.esupportail.publisher.service.factories.EvaluatorDTOSelectorFactory;
 import org.esupportail.publisher.web.rest.dto.evaluators.EvaluatorDTO;
 
 import lombok.Getter;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,7 +45,7 @@ public class EvaluatorDTOSelectorFactoryImpl extends AbstractDTOFactoryImpl<Eval
     private transient EvaluatorRepository<AbstractEvaluator> dao;
 
     @Inject
-    private transient List<AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator>> evaluatorFactories;
+    private transient ObjectProvider<List<AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator>>> evaluatorFactoriesProvider;
 
     public EvaluatorDTOSelectorFactoryImpl() {
         super(EvaluatorDTO.class, AbstractEvaluator.class);
@@ -62,16 +63,15 @@ public class EvaluatorDTOSelectorFactoryImpl extends AbstractDTOFactoryImpl<Eval
         return (AbstractEvaluator) ((AEvaluatorDTOFactory) getFactory(dtObject)).from(dtObject);
     }
 
-
     private AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> getFactory(final EvaluatorDTO dtoObject) {
-        for (AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> factory : evaluatorFactories) {
+        for (AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> factory : evaluatorFactoriesProvider.getObject()) {
             if (factory.isDTOFactoryImpl(dtoObject)) return factory;
         }
         throw new IllegalArgumentException("No DTOFactoryImpl found for " + dtoObject.getClass().getCanonicalName());
     }
 
     private AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> getFactory(final AbstractEvaluator model) {
-        for (AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> factory : evaluatorFactories) {
+        for (AEvaluatorDTOFactory<? extends EvaluatorDTO, ? extends AbstractEvaluator> factory : evaluatorFactoriesProvider.getObject()) {
             if (factory.isDTOFactoryImpl(model)) return factory;
         }
         throw new IllegalArgumentException("No DTOFactoryImpl found for " + model.getClass().getCanonicalName());
