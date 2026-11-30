@@ -212,6 +212,21 @@ public class RedactorResourceTest {
 
     @Test
     @Transactional
+    public void updateNonExistingRedactor() throws Exception {
+        // PUT on an unknown id must 404, not silently upsert.
+        redactor.setId(999999L);
+        restRedactorMockMvc.perform(
+            put("/api/redactors").contentType(
+                TestUtil.APPLICATION_JSON_UTF8).content(
+                TestUtil.convertObjectToJsonBytes(redactor)))
+            .andExpect(status().isNotFound());
+
+        // Validate nothing was created
+        assertThat(redactorRepository.findAll(), hasSize(0));
+    }
+
+    @Test
+    @Transactional
     public void deleteRedactor() throws Exception {
         // Initialize the database
         redactorRepository.saveAndFlush(redactor);

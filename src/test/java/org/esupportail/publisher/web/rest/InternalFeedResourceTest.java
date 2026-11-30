@@ -282,6 +282,48 @@ public class InternalFeedResourceTest {
 
 	@Test
 	@Transactional
+	public void updateInternalFeedWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+		// Initialize the database
+		internalFeed = internalFeedRepository.saveAndFlush(internalFeed);
+		org.esupportail.publisher.domain.SubjectKey createdById = internalFeed.getCreatedBy().getId();
+
+		// Fresh, never-persisted object: mutating the managed `internalFeed` instance would
+		// alias the controller's findById() result, defeating the copyProperties exclusion.
+		InternalFeed updateBody = new InternalFeed();
+		updateBody.setId(internalFeed.getId());
+		updateBody.setAccessView(UPDATED_ACCESS_VIEW);
+		updateBody.setDefaultDisplayOrder(UPDATED_DEFAULT_DISPLAY_ORDER);
+		updateBody.setName(UPDATED_NAME);
+		updateBody.setDescription(UPDATED_DESCRIPTION);
+		updateBody.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+		updateBody.setIconUrl(UPDATED_ICON_URL);
+		updateBody.setTtl(UPDATED_TTL);
+		updateBody.setLang(UPDATED_LANG);
+		updateBody.setPublisher(publisher);
+		updateBody.setParent(category);
+		// createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+
+		restInternalFeedMockMvc.perform(
+				put("/api/internalFeeds").contentType(
+						TestUtil.APPLICATION_JSON_UTF8).content(
+						TestUtil.convertObjectToJsonBytes(updateBody)))
+				.andExpect(status().isOk());
+
+		// Validate the InternalFeed in the database: business fields applied, audit fields preserved
+		InternalFeed testInternalFeed = internalFeedRepository.findById(internalFeed.getId()).orElseThrow();
+		assertThat(testInternalFeed.getAccessView(), equalTo(UPDATED_ACCESS_VIEW));
+		assertThat(testInternalFeed.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
+		assertThat(testInternalFeed.getName(), equalTo(UPDATED_NAME));
+		assertThat(testInternalFeed.getDescription(), equalTo(UPDATED_DESCRIPTION));
+		assertThat(testInternalFeed.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
+		assertThat(testInternalFeed.getIconUrl(), equalTo(UPDATED_ICON_URL));
+		assertThat(testInternalFeed.getTtl(), equalTo(UPDATED_TTL));
+		assertThat(testInternalFeed.getLang(), equalTo(UPDATED_LANG));
+		assertThat(testInternalFeed.getCreatedBy().getId(), equalTo(createdById));
+	}
+
+	@Test
+	@Transactional
 	public void deleteInternalFeed() throws Exception {
 		// Initialize the database
 		internalFeedRepository.saveAndFlush(internalFeed);

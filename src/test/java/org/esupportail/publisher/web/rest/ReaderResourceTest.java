@@ -215,6 +215,21 @@ public class ReaderResourceTest {
 
     @Test
     @Transactional
+    public void updateNonExistingReader() throws Exception {
+        // PUT on an unknown id must 404, not silently upsert.
+        reader.setId(999999L);
+        restReaderMockMvc.perform(
+            put("/api/readers")
+                .contentType(TestUtil.APPLICATION_JSON_UTF8)
+                .content(TestUtil.convertObjectToJsonBytes(reader)))
+            .andExpect(status().isNotFound());
+
+        // Validate nothing was created
+        assertThat(readerRepository.findAll(), hasSize(0));
+    }
+
+    @Test
+    @Transactional
     public void deleteReader() throws Exception {
         // Initialize the database
         readerRepository.saveAndFlush(reader);

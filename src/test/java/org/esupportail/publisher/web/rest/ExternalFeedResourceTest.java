@@ -293,6 +293,50 @@ public class ExternalFeedResourceTest {
 
 	@Test
 	@Transactional
+	public void updateExternalFeedWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+		// Initialize the database
+		externalFeed = externalFeedRepository.saveAndFlush(externalFeed);
+		org.esupportail.publisher.domain.SubjectKey createdById = externalFeed.getCreatedBy().getId();
+
+		// Fresh, never-persisted object: mutating the managed `externalFeed` instance would
+		// alias the controller's findById() result, defeating the copyProperties exclusion.
+		ExternalFeed updateBody = new ExternalFeed();
+		updateBody.setId(externalFeed.getId());
+		updateBody.setAccessView(UPDATED_ACCESS_VIEW);
+		updateBody.setDefaultDisplayOrder(UPDATED_DEFAULT_DISPLAY_ORDER);
+		updateBody.setName(UPDATED_NAME);
+		updateBody.setDescription(UPDATED_DESCRIPTION);
+		updateBody.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+		updateBody.setIconUrl(UPDATED_ICON_URL);
+		updateBody.setTtl(UPDATED_TTL);
+		updateBody.setLang(UPDATED_LANG);
+		updateBody.setRssUrl(UPDATED_RSS_URL);
+		updateBody.setPublisher(publisher);
+		updateBody.setParent(category);
+		// createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+
+		restExternalFeedMockMvc.perform(
+				put("/api/externalFeeds").contentType(
+						TestUtil.APPLICATION_JSON_UTF8).content(
+						TestUtil.convertObjectToJsonBytes(updateBody)))
+				.andExpect(status().isOk());
+
+		// Validate the ExternalFeed in the database: business fields applied, audit fields preserved
+		ExternalFeed testExternalFeed = externalFeedRepository.findById(externalFeed.getId()).orElseThrow();
+		assertThat(testExternalFeed.getAccessView(), equalTo(UPDATED_ACCESS_VIEW));
+		assertThat(testExternalFeed.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
+		assertThat(testExternalFeed.getName(), equalTo(UPDATED_NAME));
+		assertThat(testExternalFeed.getDescription(), equalTo(UPDATED_DESCRIPTION));
+		assertThat(testExternalFeed.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
+		assertThat(testExternalFeed.getIconUrl(), equalTo(UPDATED_ICON_URL));
+		assertThat(testExternalFeed.getTtl(), equalTo(UPDATED_TTL));
+		assertThat(testExternalFeed.getLang(), equalTo(UPDATED_LANG));
+		assertThat(testExternalFeed.getRssUrl(), equalTo(UPDATED_RSS_URL));
+		assertThat(testExternalFeed.getCreatedBy().getId(), equalTo(createdById));
+	}
+
+	@Test
+	@Transactional
 	public void deleteExternalFeed() throws Exception {
 		// Initialize the database
 		externalFeedRepository.saveAndFlush(externalFeed);

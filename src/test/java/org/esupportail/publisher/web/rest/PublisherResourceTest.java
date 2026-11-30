@@ -298,6 +298,39 @@ public class PublisherResourceTest {
 
     @Test
     @Transactional
+    public void updatePublisherWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+        // Initialize the database
+        publisher = publisherRepository.saveAndFlush(publisher);
+        org.esupportail.publisher.domain.SubjectKey createdById = publisher.getCreatedBy().getId();
+
+        // Fresh, never-persisted object: mutating the managed `publisher` instance would
+        // alias the controller's findById() result, defeating the copyProperties exclusion.
+        Publisher updateBody = new Publisher(organization, reader, redactor, UPDATED_PUBLISHER_NAME,
+            UPDATED_PERMISSION_CLASS, UPDATED_BOOLEAN, UPDATED_BOOLEAN, UPDATED_BOOLEAN);
+        updateBody.setId(publisher.getId());
+        updateBody.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+        updateBody.setDefaultDisplayOrder(UPDATED_DEFAULT_DISPLAY_ORDER);
+        // createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+        restPublisherMockMvc.perform(
+            put("/api/publishers").contentType(
+                TestUtil.APPLICATION_JSON_UTF8).content(
+                TestUtil.convertObjectToJsonBytes(updateBody)))
+            .andExpect(status().isOk());
+
+        // Validate the Publisher in the database: business fields applied, audit fields preserved
+        Publisher testPublisher = publisherRepository.findById(publisher.getId()).orElseThrow();
+        assertThat(testPublisher.getDisplayName(), equalTo(UPDATED_PUBLISHER_NAME));
+        assertThat(testPublisher.getPermissionType(), equalTo(UPDATED_PERMISSION_CLASS));
+        assertThat(testPublisher.isUsed(), equalTo(UPDATED_BOOLEAN));
+        assertThat(testPublisher.isHasSubPermsManagement(), equalTo(UPDATED_BOOLEAN));
+        assertThat(testPublisher.isDoHighlight(), equalTo(UPDATED_BOOLEAN));
+        assertThat(testPublisher.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
+        assertThat(testPublisher.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
+        assertThat(testPublisher.getCreatedBy().getId(), equalTo(createdById));
+    }
+
+    @Test
+    @Transactional
     public void deletePublisher() throws Exception {
         // Initialize the database
         publisherRepository.saveAndFlush(publisher);

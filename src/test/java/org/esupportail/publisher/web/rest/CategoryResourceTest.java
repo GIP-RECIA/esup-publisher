@@ -293,6 +293,47 @@ public class CategoryResourceTest {
 
 	@Test
 	@Transactional
+	public void updateCategoryWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+		// Initialize the database
+		category = categoryRepository.saveAndFlush(category);
+		org.esupportail.publisher.domain.SubjectKey createdById = category.getCreatedBy().getId();
+
+		// Fresh, never-persisted object: mutating the managed `category` instance would alias
+		// the controller's findById() result, defeating the copyProperties exclusion.
+		Category updateBody = new Category();
+		updateBody.setId(category.getId());
+		updateBody.setAccessView(UPDATED_ACCESS_VIEW);
+		updateBody.setDefaultDisplayOrder(UPDATED_DEFAULT_DISPLAY_ORDER);
+		updateBody.setName(UPDATED_NAME);
+		updateBody.setDescription(UPDATED_DESCRIPTION);
+		updateBody.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+		updateBody.setIconUrl(UPDATED_ICON_URL);
+		updateBody.setRssAllowed(UPDATED_RSS_ALLOWED);
+		updateBody.setHiddenIfEmpty(UPDATED_HIDDEN_IF_EMPTY);
+		updateBody.setTtl(UPDATED_TTL);
+		updateBody.setPublisher(publisher);
+		// createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+
+		restCategoryMockMvc.perform(
+				put("/api/categorys").contentType(TestUtil.APPLICATION_JSON_UTF8).content(
+						TestUtil.convertObjectToJsonBytes(updateBody))).andExpect(status().isOk());
+
+		// Validate the Category in the database: business fields applied, audit fields preserved
+		Category testCategory = categoryRepository.findById(category.getId()).orElseThrow();
+		assertThat(testCategory.getAccessView(), equalTo(UPDATED_ACCESS_VIEW));
+		assertThat(testCategory.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
+		assertThat(testCategory.getName(), equalTo(UPDATED_NAME));
+		assertThat(testCategory.getDescription(), equalTo(UPDATED_DESCRIPTION));
+		assertThat(testCategory.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
+		assertThat(testCategory.getIconUrl(), equalTo(UPDATED_ICON_URL));
+		assertThat(testCategory.isRssAllowed(), equalTo(UPDATED_RSS_ALLOWED));
+		assertThat(testCategory.isHiddenIfEmpty(), equalTo(UPDATED_HIDDEN_IF_EMPTY));
+		assertThat(testCategory.getTtl(), equalTo(UPDATED_TTL));
+		assertThat(testCategory.getCreatedBy().getId(), equalTo(createdById));
+	}
+
+	@Test
+	@Transactional
 	public void deleteCategory() throws Exception {
 		// Initialize the database
 		categoryRepository.saveAndFlush(category);

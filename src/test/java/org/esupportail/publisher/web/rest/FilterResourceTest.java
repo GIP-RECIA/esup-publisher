@@ -195,6 +195,21 @@ public class FilterResourceTest {
 
 	@Test
 	@Transactional
+	public void updateNonExistingFilter() throws Exception {
+		// PUT on an unknown id must 404, not silently upsert.
+		filter.setId(999999L);
+		restFilterMockMvc.perform(
+				put("/api/filters").contentType(
+						TestUtil.APPLICATION_JSON_UTF8).content(
+						TestUtil.convertObjectToJsonBytes(filter))).andExpect(
+				status().isNotFound());
+
+		// Validate nothing was created
+		assertThat(filterRepository.findAll(), hasSize(0));
+	}
+
+	@Test
+	@Transactional
 	public void deleteFilter() throws Exception {
 		// Initialize the database
 		filterRepository.saveAndFlush(filter);
