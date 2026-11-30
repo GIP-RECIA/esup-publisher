@@ -133,6 +133,8 @@ public class OrganizationResource {
 
     private ResponseEntity<Void> updateAsAdmin(Organization organization, Organization model) {
         organizationService.doMove(organization.getId(), organization.getDisplayOrder());
+        // doMove's clearAutomatically queries detach `model` - reload it before saving.
+        model = organizationRepository.findById(organization.getId()).orElseThrow();
         BeanUtils.copyProperties(organization, model, "id", "displayOrder", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
         organizationRepository.save(model);
         return ResponseEntity.ok().build();

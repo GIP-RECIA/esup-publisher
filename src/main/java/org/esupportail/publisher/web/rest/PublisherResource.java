@@ -135,6 +135,8 @@ public class PublisherResource {
 
     private ResponseEntity<Void> updateAsAdmin(Publisher publisher, Publisher model) {
         publisherService.doMove(publisher, publisher.getDisplayOrder());
+        // doMove's clearAutomatically queries detach `model` - reload it before saving.
+        model = publisherRepository.findById(publisher.getId()).orElseThrow();
         BeanUtils.copyProperties(publisher, model, "id", "displayOrder", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
         publisherRepository.save(model);
         return ResponseEntity.ok().build();
