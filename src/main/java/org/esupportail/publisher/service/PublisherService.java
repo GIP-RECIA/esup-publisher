@@ -57,4 +57,25 @@ public class PublisherService {
 
 	}
 
+	// a manager role can only update displayName
+	public void updateAsManager(final Publisher source, final Publisher target) {
+		target.setDisplayName(source.getDisplayName());
+		publisherRepository.save(target);
+	}
+
+	public void updateAsAdmin(final Publisher source, Publisher target) {
+		doMove(source, source.getDisplayOrder());
+		// doMove's clearAutomatically queries detach `target` - reload it before saving.
+		target = publisherRepository.findById(source.getId()).orElseThrow();
+		target.setContext(source.getContext());
+		target.setDisplayName(source.getDisplayName());
+		target.setUsed(source.isUsed());
+		target.setPermissionType(source.getPermissionType());
+		target.setDefaultDisplayOrder(source.getDefaultDisplayOrder());
+		target.setDefaultItemsDisplayOrder(source.getDefaultItemsDisplayOrder());
+		target.setHasSubPermsManagement(source.isHasSubPermsManagement());
+		target.setDoHighlight(source.isDoHighlight());
+		publisherRepository.save(target);
+	}
+
 }

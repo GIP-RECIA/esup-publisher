@@ -31,7 +31,6 @@ import org.esupportail.publisher.security.IPermissionService;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.service.OrganizationService;
 import org.esupportail.publisher.service.bean.UserContextTree;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -112,30 +111,15 @@ public class OrganizationResource {
         }
 
         if (PermissionType.MANAGER.getMask() <= permType.getMask() && permType != PermissionType.ADMIN) {
-            return updateAsManager(organization, model);
+            organizationService.updateAsManager(organization, model);
+            return ResponseEntity.ok().build();
         }
         if (permType == PermissionType.ADMIN) {
-            return updateAsAdmin(organization, model);
+            organizationService.updateAsAdmin(organization, model);
+            return ResponseEntity.ok().build();
         }
         log.warn("Unexpected PermissionType '{}' reaching Organization update for id '{}' - neither MANAGER nor ADMIN, check permission evaluator", permType, organization.getId());
         return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-    }
-
-    // a manager role can only update DisplayName and if Notifications are allowed
-    private ResponseEntity<Void> updateAsManager(Organization organization, Organization model) {
-        model.setDisplayName(organization.getDisplayName());
-        model.setAllowNotifications(organization.isAllowNotifications());
-        organizationRepository.save(model);
-        return ResponseEntity.ok().build();
-    }
-
-    private ResponseEntity<Void> updateAsAdmin(Organization organization, Organization model) {
-        organizationService.doMove(organization.getId(), organization.getDisplayOrder());
-        // doMove's clearAutomatically queries detach `model` - reload it before saving.
-        model = organizationRepository.findById(organization.getId()).orElseThrow();
-        BeanUtils.copyProperties(organization, model, "id", "displayOrder", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        organizationRepository.save(model);
-        return ResponseEntity.ok().build();
     }
 
 

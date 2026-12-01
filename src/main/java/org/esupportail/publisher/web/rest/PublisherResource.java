@@ -35,7 +35,6 @@ import org.esupportail.publisher.web.rest.dto.ActionDTO;
 import com.google.common.collect.Lists;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Predicate;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -116,28 +115,15 @@ public class PublisherResource {
 
 
         if (PermissionType.MANAGER.getMask() <= permType.getMask() && permType != PermissionType.ADMIN) {
-            return updateAsManager(publisher, model);
+            publisherService.updateAsManager(publisher, model);
+            return ResponseEntity.ok().build();
         }
         if (permType == PermissionType.ADMIN) {
-            return updateAsAdmin(publisher, model);
+            publisherService.updateAsAdmin(publisher, model);
+            return ResponseEntity.ok().build();
         }
         log.warn("Unexpected PermissionType '{}' reaching Publisher update for id '{}' - neither MANAGER nor ADMIN, check permission evaluator", permType, publisher.getId());
         return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-    }
-
-    private ResponseEntity<Void> updateAsManager(Publisher publisher, Publisher model) {
-        model.setDisplayName(publisher.getDisplayName());
-        publisherRepository.save(model);
-        return ResponseEntity.ok().build();
-    }
-
-    private ResponseEntity<Void> updateAsAdmin(Publisher publisher, Publisher model) {
-        publisherService.doMove(publisher, publisher.getDisplayOrder());
-        // doMove's clearAutomatically queries detach `model` - reload it before saving.
-        model = publisherRepository.findById(publisher.getId()).orElseThrow();
-        BeanUtils.copyProperties(publisher, model, "id", "displayOrder", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        publisherRepository.save(model);
-        return ResponseEntity.ok().build();
     }
 
 

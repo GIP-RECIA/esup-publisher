@@ -57,4 +57,23 @@ public class OrganizationService {
 
 	}
 
+	// a manager role can only update displayName and whether notifications are allowed
+	public void updateAsManager(final Organization source, final Organization target) {
+		target.setDisplayName(source.getDisplayName());
+		target.setAllowNotifications(source.isAllowNotifications());
+		organizationRepository.save(target);
+	}
+
+	public void updateAsAdmin(final Organization source, Organization target) {
+		doMove(source.getId(), source.getDisplayOrder());
+		// doMove's clearAutomatically queries detach `target` - reload it before saving.
+		target = organizationRepository.findById(source.getId()).orElseThrow();
+		target.setName(source.getName());
+		target.setDisplayName(source.getDisplayName());
+		target.setDescription(source.getDescription());
+		target.setAllowNotifications(source.isAllowNotifications());
+		target.setIdentifiers(source.getIdentifiers());
+		organizationRepository.save(target);
+	}
+
 }
