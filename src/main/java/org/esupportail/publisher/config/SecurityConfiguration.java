@@ -277,6 +277,7 @@ public class SecurityConfiguration {
                 .requestMatchers("/public/**").permitAll()
                 .requestMatchers("/static/**").permitAll()
                 .requestMatchers("/ui/**").permitAll()
+                .requestMatchers("/").permitAll() // StaticRedirectionController.root() -> redirect:/ui/
                 .anyRequest().denyAll())
             .authenticationManager(authenticationManager(serviceUrlHelper))
             .logout(logout -> logout

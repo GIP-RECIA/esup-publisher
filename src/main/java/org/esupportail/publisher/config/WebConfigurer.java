@@ -30,7 +30,6 @@ import jakarta.servlet.ServletException;
 import org.esupportail.publisher.config.h2.H2ConfigurationHelper;
 import org.esupportail.publisher.service.bean.FileUploadHelper;
 import org.esupportail.publisher.web.filter.CachingHttpHeadersFilter;
-import org.esupportail.publisher.web.filter.StaticResourcesProductionFilter;
 import org.esupportail.publisher.web.filter.gzip.GZipServletFilter;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +69,6 @@ public class WebConfigurer implements ServletContextInitializer, WebServerFactor
         EnumSet<DispatcherType> disps = EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD, DispatcherType.ASYNC);
 		if (env.acceptsProfiles(Profiles.of(Constants.SPRING_PROFILE_PRODUCTION))) {
 			initCachingHttpHeadersFilter(servletContext, disps);
-			initStaticResourcesProductionFilter(servletContext, disps);
             initGzipFilter(servletContext, disps);
 		}
 		if (env.acceptsProfiles(Profiles.of(Constants.SPRING_PROFILE_DEVELOPMENT))) {
@@ -113,22 +111,6 @@ public class WebConfigurer implements ServletContextInitializer, WebServerFactor
 		compressingFilter.addMappingForUrlPatterns(disps, true, "/api/*");
 		compressingFilter.addMappingForUrlPatterns(disps, true, "/management/*");
 		compressingFilter.setAsyncSupported(true);
-	}
-
-	/**
-	 * Initializes the static resources production Filter.
-	 */
-    private void initStaticResourcesProductionFilter(ServletContext servletContext,
-                                                     EnumSet<DispatcherType> disps) {
-
-		log.debug("Registering static resources production Filter");
-        FilterRegistration.Dynamic staticResourcesProductionFilter =
-                servletContext.addFilter("staticResourcesProductionFilter",
-						new StaticResourcesProductionFilter());
-
-        staticResourcesProductionFilter.addMappingForUrlPatterns(disps, true, "/");
-        staticResourcesProductionFilter.addMappingForUrlPatterns(disps, true, "/ui/*");
-		staticResourcesProductionFilter.setAsyncSupported(true);
 	}
 
 	/**
