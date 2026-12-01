@@ -10,3 +10,30 @@ services:
         - "3307:3306"
     config:
       database: mariadb-custom.cnf
+
+  # Faux serveur CAS pour tester esup-publisher sans dépendre d'un vrai CAS
+  # (voir ../cas-mock/server.py, partagé avec Roundcube). Accepte n'importe
+  # quel user/password. esup-publisher lui-même tourne hors Lando (mvn
+  # spring-boot:run sur l'hôte, localhost:8080) - host.docker.internal est
+  # donc nécessaire pour que ce conteneur l'atteigne (extra_hosts requis sur
+  # Linux, Docker Desktop le fait déjà automatiquement).
+  mock-cas:
+    type: compose
+    app_mount: false
+    services:
+      image: python:3.12-slim
+      command: >
+        sh -c "openssl req -x509 -newkey rsa:2048 -keyout /tmp/key.pem -out /tmp/cert.pem -days 365 -nodes -subj '/CN=mock-cas' &&
+        python3 /mock/server.py /tmp/cert.pem /tmp/key.pem"
+      environment:
+        # SLO_TARGET_URL : le conteneur poste directement vers l'appli -> host.docker.internal.
+        SLO_TARGET_URL: http://host.docker.internal:8080/publisher/
+        # DEFAULT_SERVICE : renvoyé dans l'URL de redirection du NAVIGATEUR -> localhost, pas host.docker.internal.
+        DEFAULT_SERVICE: http://localhost:8080/publisher/j_spring_cas_security_check
+      extra_hosts:
+        - "host.docker.internal:host-gateway"
+      volumes:
+        - ../cas-mock:/mock
+      ports:
+        - "8085:8080"
+        - "8446:8443"
