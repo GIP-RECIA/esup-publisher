@@ -30,11 +30,11 @@ import org.esupportail.publisher.repository.PermissionOnContextRepository;
 import org.esupportail.publisher.repository.predicates.PermissionPredicates;
 import org.esupportail.publisher.security.IPermissionService;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.PermissionOnContextService;
 
 import com.google.common.collect.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -60,6 +60,9 @@ public class PermissionOnContextResource {
 
 	@Inject
 	private PermissionOnContextRepository permissionOnContextRepository;
+
+	@Inject
+	private PermissionOnContextService permissionOnContextService;
 
     @Inject
     private IPermissionService permissionService;
@@ -97,14 +100,9 @@ public class PermissionOnContextResource {
         if (permission.getId() == null) {
             return create(permission);
         }
-        Optional<PermissionOnContext> optionalPermissionOnContext = permissionOnContextRepository.findById(permission.getId());
-        PermissionOnContext model = optionalPermissionOnContext.orElse(null);
-        if(model == null){
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(permission, model,"id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        permissionOnContextRepository.save(model);
-        return ResponseEntity.ok().build();
+        return permissionOnContextService.update(permission.getId(), permission)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 	}
 
 	/**

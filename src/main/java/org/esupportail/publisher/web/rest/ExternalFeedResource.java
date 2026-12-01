@@ -26,8 +26,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.ExternalFeed;
 import org.esupportail.publisher.repository.ExternalFeedRepository;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.ExternalFeedService;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -49,6 +49,9 @@ public class ExternalFeedResource {
 
     @Inject
     private ExternalFeedRepository externalFeedRepository;
+
+    @Inject
+    private ExternalFeedService externalFeedService;
 
     /**
      * POST  /externalFeeds -> Create a new externalFeed.
@@ -78,14 +81,9 @@ public class ExternalFeedResource {
         if (externalFeed.getId() == null) {
             return create(externalFeed);
         }
-        Optional<ExternalFeed> optionalExternalFeed = externalFeedRepository.findById(externalFeed.getId());
-        ExternalFeed model = optionalExternalFeed.orElse(null);
-        if(model == null){
-            return  new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(externalFeed, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        externalFeedRepository.save(model);
-        return ResponseEntity.ok().build();
+        return externalFeedService.update(externalFeed.getId(), externalFeed)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**

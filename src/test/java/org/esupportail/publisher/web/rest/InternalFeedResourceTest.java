@@ -21,6 +21,7 @@ import org.esupportail.publisher.domain.enums.AccessType;
 import org.esupportail.publisher.domain.enums.DisplayOrderType;
 import org.esupportail.publisher.domain.enums.PermissionClass;
 import org.esupportail.publisher.repository.*;
+import org.esupportail.publisher.service.InternalFeedService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -72,6 +73,8 @@ public class InternalFeedResourceTest {
 	@Inject
 	private InternalFeedRepository internalFeedRepository;
 	@Inject
+	private InternalFeedService internalFeedService;
+	@Inject
 	private OrganizationRepository organizationRepository;
 	@Inject
 	private CategoryRepository categoryRepository;
@@ -102,6 +105,8 @@ public class InternalFeedResourceTest {
 		PublisherResource publisherResource = new PublisherResource();
 		ReflectionTestUtils.setField(internalFeedResource,
 				"internalFeedRepository", internalFeedRepository);
+		ReflectionTestUtils.setField(internalFeedResource,
+				"internalFeedService", internalFeedService);
 		ReflectionTestUtils.setField(categoryResource, "categoryRepository",
 				categoryRepository);
 		ReflectionTestUtils.setField(organizationResource,

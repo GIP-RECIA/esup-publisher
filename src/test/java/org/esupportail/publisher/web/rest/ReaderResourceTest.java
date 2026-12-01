@@ -38,6 +38,7 @@ import org.esupportail.publisher.domain.Reader;
 import org.esupportail.publisher.domain.enums.ClassificationDecorType;
 import org.esupportail.publisher.domain.enums.ItemType;
 import org.esupportail.publisher.repository.ReaderRepository;
+import org.esupportail.publisher.service.ReaderService;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,6 +81,8 @@ public class ReaderResourceTest {
 
     @Inject
     private ReaderRepository readerRepository;
+    @Inject
+    private ReaderService readerService;
 
     private MockMvc restReaderMockMvc;
 
@@ -98,6 +101,7 @@ public class ReaderResourceTest {
         //closeable = MockitoAnnotations.openMocks(this);
         ReaderResource readerResource = new ReaderResource();
         ReflectionTestUtils.setField(readerResource, "readerRepository", readerRepository);
+        ReflectionTestUtils.setField(readerResource, "readerService", readerService);
         this.restReaderMockMvc = MockMvcBuilders.standaloneSetup(readerResource).build();
     }
 

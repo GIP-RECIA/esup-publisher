@@ -49,6 +49,7 @@ import org.esupportail.publisher.repository.OrganizationRepository;
 import org.esupportail.publisher.repository.RedactorRepository;
 import org.esupportail.publisher.repository.UserRepository;
 import org.esupportail.publisher.service.FileService;
+import org.esupportail.publisher.service.NewsService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,8 @@ public class NewsResourceTest {
 
     @Inject
     private NewsRepository newsRepository;
+    @Inject
+    private NewsService newsService;
     @Autowired
     private JsonMapper objectMapper;
     @Autowired
@@ -123,6 +126,7 @@ public class NewsResourceTest {
         FileService fileservice = new FileService();
         ReflectionTestUtils.setField(newsResource, "newsRepository",
             newsRepository);
+        ReflectionTestUtils.setField(newsResource, "newsService", newsService);
         ReflectionTestUtils.setField(newsResource, "fileService", fileservice);
         ReflectionTestUtils.setField(organizationResource,
             "organizationRepository", organizationRepository);
@@ -284,6 +288,49 @@ public class NewsResourceTest {
         assertThat(testNews.getBody(), equalTo(UPDATED_BODY));
         assertThat(testNews.getRedactor(), equalTo(redactor));
         assertThat(testNews.getOrganization(), equalTo(organization));
+    }
+
+    @Test
+    @Transactional
+    public void updateNewsWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+        // Initialize the database
+        news = newsRepository.saveAndFlush(news);
+        org.esupportail.publisher.domain.SubjectKey createdById = news.getCreatedBy().getId();
+
+        // Fresh, never-persisted object: mutating the managed `news` instance would alias
+        // the controller's findById() result, defeating the merge.
+        News updateBody = new News();
+        updateBody.setId(news.getId());
+        updateBody.setTitle(UPDATED_TITLE);
+        updateBody.setSummary(UPDATED_SUMMARY);
+        updateBody.setEnclosure(UPDATED_ENCLOSURE);
+        updateBody.setEndDate(UPDATED_END_DATE);
+        updateBody.setStartDate(UPDATED_START_DATE);
+        updateBody.setStatus(UPDATED_STATUS);
+        updateBody.setValidatedDate(UPDATED_VALIDATION_DATE);
+        updateBody.setValidatedBy(user2);
+        updateBody.setBody(UPDATED_BODY);
+        updateBody.setOrganization(organization);
+        updateBody.setRedactor(redactor);
+        // createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+
+        restNewsMockMvc.perform(
+            put("/api/newss").contentType(TestUtil.APPLICATION_JSON_UTF8)
+                .content(TestUtil.convertObjectToJsonBytes(updateBody)))
+            .andExpect(status().isOk());
+
+        // Validate the News in the database: business fields applied, audit fields preserved
+        News testNews = newsRepository.findById(news.getId()).orElseThrow();
+        assertThat(testNews.getTitle(), equalTo(UPDATED_TITLE));
+        assertThat(testNews.getSummary(), equalTo(UPDATED_SUMMARY));
+        assertThat(testNews.getEnclosure(), equalTo(UPDATED_ENCLOSURE));
+        assertThat(testNews.getEndDate(), equalTo(UPDATED_END_DATE));
+        assertThat(testNews.getStartDate(), equalTo(UPDATED_START_DATE));
+        assertThat(testNews.getStatus(), equalTo(UPDATED_STATUS));
+        assertThat(testNews.getValidatedDate(), equalTo(UPDATED_VALIDATION_DATE));
+        assertThat(testNews.getValidatedBy().getLogin(), equalTo(user2.getLogin()));
+        assertThat(testNews.getBody(), equalTo(UPDATED_BODY));
+        assertThat(testNews.getCreatedBy().getId(), equalTo(createdById));
     }
 
     @Test

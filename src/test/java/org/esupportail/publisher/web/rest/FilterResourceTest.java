@@ -38,6 +38,7 @@ import org.esupportail.publisher.domain.enums.FilterType;
 import org.esupportail.publisher.repository.FilterRepository;
 import org.esupportail.publisher.repository.ObjTest;
 import org.esupportail.publisher.repository.OrganizationRepository;
+import org.esupportail.publisher.service.FilterService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,8 @@ public class FilterResourceTest {
 
 	@Inject
 	private FilterRepository filterRepository;
+	@Inject
+	private FilterService filterService;
 
 	private MockMvc restFilterMockMvc;
 
@@ -84,6 +87,7 @@ public class FilterResourceTest {
 		FilterResource filterResource = new FilterResource();
 		OrganizationResource organizationResource = new OrganizationResource();
 		ReflectionTestUtils.setField(filterResource, "filterRepository",filterRepository);
+		ReflectionTestUtils.setField(filterResource, "filterService", filterService);
 		ReflectionTestUtils.setField(organizationResource,"organizationRepository", organizationRepository);
 		this.restFilterMockMvc = MockMvcBuilders.standaloneSetup(filterResource).build();
 	}

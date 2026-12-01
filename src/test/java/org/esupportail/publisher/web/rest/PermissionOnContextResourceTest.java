@@ -44,6 +44,7 @@ import org.esupportail.publisher.repository.EvaluatorRepository;
 import org.esupportail.publisher.repository.ObjTest;
 import org.esupportail.publisher.repository.PermissionOnContextRepository;
 import org.esupportail.publisher.repository.UserRepository;
+import org.esupportail.publisher.service.PermissionOnContextService;
 import org.esupportail.publisher.security.AuthoritiesConstants;
 import org.esupportail.publisher.security.CustomUserDetails;
 import org.esupportail.publisher.security.IPermissionService;
@@ -90,6 +91,8 @@ public class PermissionOnContextResourceTest {
 	@Inject
 	private PermissionOnContextRepository permissionOnContextRepository;
 	@Inject
+	private PermissionOnContextService permissionOnContextService;
+	@Inject
     private IPermissionService permissionService;
 	@Inject
 	private EvaluatorRepository<AbstractEvaluator> evaluatorRepository;
@@ -110,6 +113,8 @@ public class PermissionOnContextResourceTest {
 		EvaluatorResource evaluatorResource = new EvaluatorResource();
 		ReflectionTestUtils.setField(permissionOnContextResource,
 				"permissionOnContextRepository", permissionOnContextRepository);
+		ReflectionTestUtils.setField(permissionOnContextResource,
+				"permissionOnContextService", permissionOnContextService);
         ReflectionTestUtils.setField(permissionOnContextResource,
             "permissionService", permissionService);
 		ReflectionTestUtils.setField(evaluatorResource, "evaluatorRepository",
@@ -234,6 +239,37 @@ public class PermissionOnContextResourceTest {
 		assertThat(testPermissionOnContext.getEvaluator(), equalTo(evaluator));
 		List<AbstractEvaluator> evaluators = evaluatorRepository.findAll();
 		assertThat(evaluators, hasSize(4));
+	}
+
+	@Test
+	@Transactional
+	public void updatePermissionOnContextWithoutAuditFieldsInBodyKeepsThem() throws Exception {
+		// Initialize the database
+		permissionOnContext = permissionOnContextRepository.saveAndFlush(permissionOnContext);
+		org.esupportail.publisher.domain.SubjectKey createdById = permissionOnContext.getCreatedBy().getId();
+
+		// Fresh, never-persisted object: mutating the managed `permissionOnContext` instance would
+		// alias the controller's findById() result, defeating the merge.
+		PermissionOnContext updateBody = new PermissionOnContext();
+		updateBody.setId(permissionOnContext.getId());
+		updateBody.setContext(UPDATED_CTX);
+		updateBody.setRole(UPDATED_ROLE);
+		updateBody.setEvaluator(evaluator);
+		// createdBy/createdDate/lastModifiedBy/lastModifiedDate intentionally left unset (null)
+
+		restPermissionOnContextMockMvc
+				.perform(
+						put("/api/permissionOnContexts")
+								.contentType(TestUtil.APPLICATION_JSON_UTF8)
+								.content(TestUtil.convertObjectToJsonBytes(updateBody)))
+				.andExpect(status().isOk());
+
+		// Validate the PermissionOnContext in the database: business fields applied, audit fields preserved
+		PermissionOnContext testPermissionOnContext = permissionOnContextRepository.findById(permissionOnContext.getId()).orElseThrow();
+		assertThat(testPermissionOnContext.getContext(), equalTo(UPDATED_CTX));
+		assertThat(testPermissionOnContext.getRole(), equalTo(UPDATED_ROLE));
+		assertThat(testPermissionOnContext.getEvaluator(), equalTo(evaluator));
+		assertThat(testPermissionOnContext.getCreatedBy().getId(), equalTo(createdById));
 	}
 
 	@Test

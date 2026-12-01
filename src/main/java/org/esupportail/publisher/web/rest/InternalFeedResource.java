@@ -21,7 +21,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.InternalFeed;
 import org.esupportail.publisher.repository.InternalFeedRepository;
 import org.esupportail.publisher.security.SecurityConstants;
-import org.springframework.beans.BeanUtils;
+import org.esupportail.publisher.service.InternalFeedService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -44,6 +44,9 @@ public class InternalFeedResource {
 
     @Inject
     private InternalFeedRepository internalFeedRepository;
+
+    @Inject
+    private InternalFeedService internalFeedService;
 
     /**
      * POST  /internalFeeds -> Create a new internalFeed.
@@ -73,14 +76,9 @@ public class InternalFeedResource {
         if (internalFeed.getId() == null) {
             return create(internalFeed);
         }
-        Optional<InternalFeed> optionalInternalFeed = internalFeedRepository.findById(internalFeed.getId());
-        InternalFeed model = optionalInternalFeed.orElse(null);
-        if(model == null){
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(internalFeed, model,"id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        internalFeedRepository.save(model);
-        return ResponseEntity.ok().build();
+        return internalFeedService.update(internalFeed.getId(), internalFeed)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**

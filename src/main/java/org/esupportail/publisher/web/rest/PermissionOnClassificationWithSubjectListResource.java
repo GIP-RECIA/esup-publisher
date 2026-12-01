@@ -25,9 +25,9 @@ import org.esupportail.publisher.repository.PermOnClassifWithSubjectsRepository;
 import org.esupportail.publisher.repository.predicates.PermissionPredicates;
 import org.esupportail.publisher.security.IPermissionService;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.PermissionOnClassificationWithSubjectListService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -54,6 +54,9 @@ public class PermissionOnClassificationWithSubjectListResource {
 
 	@Inject
 	private PermOnClassifWithSubjectsRepository permissionRepository;
+
+	@Inject
+	private PermissionOnClassificationWithSubjectListService permissionOnClassificationWithSubjectListService;
 
     @Inject
     private IPermissionService permissionService;
@@ -92,14 +95,9 @@ public class PermissionOnClassificationWithSubjectListResource {
             return create(permission);
         }
 
-        Optional<PermissionOnClassificationWithSubjectList> optionalPermissionOnClassificationWithSubjectList = permissionRepository.findById(permission.getId());
-        PermissionOnClassificationWithSubjectList model = optionalPermissionOnClassificationWithSubjectList.orElse(null);
-        if (model == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(permission, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        permissionRepository.save(model);
-        return ResponseEntity.ok().build();
+        return permissionOnClassificationWithSubjectListService.update(permission.getId(), permission)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 	}
 
 	/**

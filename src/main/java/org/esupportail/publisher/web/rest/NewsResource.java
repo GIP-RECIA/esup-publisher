@@ -28,9 +28,9 @@ import org.esupportail.publisher.domain.News;
 import org.esupportail.publisher.repository.NewsRepository;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.service.FileService;
+import org.esupportail.publisher.service.NewsService;
 import org.esupportail.publisher.web.rest.util.PaginationUtil;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -55,6 +55,9 @@ public class NewsResource {
 
     @Inject
     private NewsRepository newsRepository;
+
+    @Inject
+    private NewsService newsService;
 
     @Inject
     private FileService fileService;
@@ -87,14 +90,9 @@ public class NewsResource {
         if (news.getId() == null) {
             return create(news);
         }
-        Optional<News> optionalNews = newsRepository.findById(news.getId());
-        News model = optionalNews.orElse(null);
-        if (model == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(news, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        newsRepository.save(model);
-        return ResponseEntity.ok().build();
+        return newsService.update(news.getId(), news)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**

@@ -27,8 +27,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.Reader;
 import org.esupportail.publisher.repository.ReaderRepository;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.ReaderService;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -52,6 +52,9 @@ public class ReaderResource {
 
     @Inject
     private ReaderRepository readerRepository;
+
+    @Inject
+    private ReaderService readerService;
 
     /**
      * POST  /readers -> Create a new reader.
@@ -81,14 +84,9 @@ public class ReaderResource {
         if (reader.getId() == null) {
             return create(reader);
         }
-        Optional<Reader> optionalReader = readerRepository.findById(reader.getId());
-        Reader model = optionalReader.orElse(null);
-        if( model == null){
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(reader, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        readerRepository.save(model);
-        return ResponseEntity.ok().build();
+        return readerService.update(reader.getId(), reader)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**

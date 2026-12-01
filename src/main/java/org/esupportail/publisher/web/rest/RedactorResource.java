@@ -27,8 +27,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.Redactor;
 import org.esupportail.publisher.repository.RedactorRepository;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.RedactorService;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +50,9 @@ public class RedactorResource {
 
     @Inject
     private RedactorRepository redactorRepository;
+
+    @Inject
+    private RedactorService redactorService;
 
     /**
      * POST  /redactors -> Create a new redactor.
@@ -79,14 +82,9 @@ public class RedactorResource {
         if (redactor.getId() == null) {
             return create(redactor);
         }
-        Optional<Redactor> optionalRedactor = redactorRepository.findById(redactor.getId());
-        Redactor model = optionalRedactor.orElse(null);
-        if(model == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(redactor,model,"id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        redactorRepository.save(model);
-        return ResponseEntity.ok().build();
+        return redactorService.update(redactor.getId(), redactor)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**

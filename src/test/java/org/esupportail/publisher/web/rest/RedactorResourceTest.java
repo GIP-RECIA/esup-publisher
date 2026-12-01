@@ -36,6 +36,7 @@ import org.esupportail.publisher.domain.Redactor;
 import org.esupportail.publisher.domain.enums.WritingFormat;
 import org.esupportail.publisher.domain.enums.WritingMode;
 import org.esupportail.publisher.repository.RedactorRepository;
+import org.esupportail.publisher.service.RedactorService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,8 @@ public class RedactorResourceTest {
 
     @Inject
     private RedactorRepository redactorRepository;
+    @Inject
+    private RedactorService redactorService;
 
     private MockMvc restRedactorMockMvc;
 
@@ -84,6 +87,8 @@ public class RedactorResourceTest {
         RedactorResource redactorResource = new RedactorResource();
         ReflectionTestUtils.setField(redactorResource, "redactorRepository",
             redactorRepository);
+        ReflectionTestUtils.setField(redactorResource, "redactorService",
+            redactorService);
         this.restRedactorMockMvc = MockMvcBuilders.standaloneSetup(
             redactorResource).build();
     }

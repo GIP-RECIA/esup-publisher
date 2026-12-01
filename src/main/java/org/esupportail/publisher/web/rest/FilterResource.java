@@ -27,8 +27,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.Filter;
 import org.esupportail.publisher.repository.FilterRepository;
 import org.esupportail.publisher.security.SecurityConstants;
+import org.esupportail.publisher.service.FilterService;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +50,9 @@ public class FilterResource {
 
     @Inject
     private FilterRepository filterRepository;
+
+    @Inject
+    private FilterService filterService;
 
     /**
      * POST  /filters -> Create a new filter.
@@ -79,14 +82,9 @@ public class FilterResource {
         if (filter.getId() == null) {
             return create(filter);
         }
-        Optional<Filter> optionalFilter = filterRepository.findById(filter.getId());
-        Filter model = optionalFilter.orElse(null);
-        if(model == null){
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(filter,model,"id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        filterRepository.save(model);
-        return ResponseEntity.ok().build();
+        return filterService.update(filter.getId(), filter)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**
