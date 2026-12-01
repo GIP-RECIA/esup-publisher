@@ -6,11 +6,6 @@ export default {
   },
   // Emission d'un événement pour relancer le processus de connexion
   emits: ['relog'],
-  data() {
-    return {
-      active: this.showModal,
-    }
-  },
   methods: {
     reload() {
       window.location.href = `${import.meta.env.VITE_BACK_BASE_URL}app/login?redirectTo=${encodeURIComponent(window.location.href)}`
@@ -20,7 +15,7 @@ export default {
 </script>
 
 <template>
-  <div id="loginModalAuthentication" class="modal fade in" :class="{ 'show': active, 'd-block': active }" tabindex="-1">
+  <div id="loginModalAuthentication" class="modal fade in" :class="{ 'show': showModal, 'd-block': showModal }" tabindex="-1">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
