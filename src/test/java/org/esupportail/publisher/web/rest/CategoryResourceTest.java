@@ -28,6 +28,7 @@ import org.esupportail.publisher.security.AuthoritiesConstants;
 import org.esupportail.publisher.security.CustomUserDetails;
 import org.esupportail.publisher.security.UserContextLoaderService;
 import org.esupportail.publisher.security.UserContextLoaderServiceImpl;
+import org.esupportail.publisher.service.CategoryService;
 import org.esupportail.publisher.service.bean.UserContextTree;
 import org.esupportail.publisher.web.rest.dto.UserDTO;
 import org.junit.jupiter.api.BeforeEach;
@@ -92,6 +93,8 @@ public class CategoryResourceTest {
 	@Inject
 	private CategoryRepository categoryRepository;
 	@Inject
+	private CategoryService categoryService;
+	@Inject
 	private PublisherRepository publisherRepository;
 	@Inject
 	private OrganizationRepository organizationRepository;
@@ -124,6 +127,7 @@ public class CategoryResourceTest {
 		PublisherResource publisherResource = new PublisherResource();
         ReflectionTestUtils.setField(userSessionTreeLoader, "userSessionTree", userSessionTree);
 		ReflectionTestUtils.setField(categoryResource, "categoryRepository", categoryRepository);
+		ReflectionTestUtils.setField(categoryResource, "categoryService", categoryService);
 		ReflectionTestUtils.setField(organizationResource, "organizationRepository", organizationRepository);
 		ReflectionTestUtils.setField(readerResource, "readerRepository", readerRepository);
 		ReflectionTestUtils.setField(redactorResource, "redactorRepository", redactorRepository);

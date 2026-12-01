@@ -21,7 +21,7 @@ import org.esupportail.publisher.domain.Category;
 import org.esupportail.publisher.repository.CategoryRepository;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.security.UserContextLoaderService;
-import org.springframework.beans.BeanUtils;
+import org.esupportail.publisher.service.CategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -46,6 +46,9 @@ public class CategoryResource {
 
     @Inject
     private CategoryRepository categoryRepository;
+
+    @Inject
+    private CategoryService categoryService;
 
     @Inject
     public UserContextLoaderService userSessionTreeLoader;
@@ -82,14 +85,9 @@ public class CategoryResource {
         if (category.getId() == null) {
             return create(category);
         }
-        Optional<Category> optionalCategory = categoryRepository.findById(category.getId());
-        Category model = optionalCategory.orElse(null);
-        if (model == null) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        BeanUtils.copyProperties(category, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        categoryRepository.save(model);
-        return ResponseEntity.ok().build();
+        return categoryService.update(category.getId(), category)
+            .map(model -> ResponseEntity.ok().<Void>build())
+            .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     /**
