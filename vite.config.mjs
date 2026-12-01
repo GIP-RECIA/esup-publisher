@@ -31,7 +31,7 @@ export default ({ mode }) => {
       vue({
         template: {
           compilerOptions: {
-            isCustomElement: tag => tag.includes('esup-'),
+            isCustomElement: tag => tag.includes('esup-') || tag.startsWith('extended-uportal-'),
           },
         },
       }),
