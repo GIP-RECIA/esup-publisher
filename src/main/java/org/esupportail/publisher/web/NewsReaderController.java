@@ -59,6 +59,7 @@ public class NewsReaderController {
     private ESUPPublisherProperties esupPublisherProperties;
 
     @GetMapping(value = "/myNews/{reader_id}")
+    @PreAuthorize(SecurityConstants.IS_ROLE_USER)
     public ResponseEntity<Object> getNewsOfUser(
             @PathVariable(value = "reader_id", required = true) Long readerId,
             @RequestParam(value = "pageIndex", defaultValue = "0", required = false) Integer pageIndex,
@@ -99,6 +100,7 @@ public class NewsReaderController {
     }
 
     @GetMapping(value = "/readingInfos")
+    @PreAuthorize(SecurityConstants.IS_ROLE_USER)
     public ResponseEntity<Object> getNewsReadingUserInformations() {
         try {
             return ResponseEntity.ok(this.newsReaderService.getAllReadingInfosForCurrentUser());
@@ -109,6 +111,7 @@ public class NewsReaderController {
     }
 
     @PatchMapping(value = "/setNewsReading/{item_id}/{isRead}")
+    @PreAuthorize(SecurityConstants.IS_ROLE_USER)
     public ResponseEntity<Object> setUserReadingState(@PathVariable("item_id") Long itemId, @PathVariable("isRead") boolean isRead) {
         try {
             this.newsReaderService.readingManagement(itemId, isRead);
