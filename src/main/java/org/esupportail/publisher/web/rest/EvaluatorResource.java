@@ -19,8 +19,8 @@ import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletResponse;
 import org.esupportail.publisher.domain.evaluators.AbstractEvaluator;
 import org.esupportail.publisher.repository.EvaluatorRepository;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,6 +42,9 @@ public class EvaluatorResource {
 
 	@Inject
 	private EvaluatorRepository<AbstractEvaluator> evaluatorRepository;
+
+	@Inject
+	private JsonMapper objectMapper;
 
 	/**
 	 * POST /evaluators -> Create a new evaluator.
@@ -70,8 +73,9 @@ public class EvaluatorResource {
         if (model == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        BeanUtils.copyProperties(evaluator, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        evaluatorRepository.save(model);
+        // both already resolved to the real subtype via @JsonTypeInfo - no instanceof dispatch needed
+        AbstractEvaluator merged = objectMapper.updateValue(model, evaluator);
+        evaluatorRepository.save(merged);
         return ResponseEntity.ok().build();
     }
 

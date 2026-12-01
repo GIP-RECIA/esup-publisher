@@ -19,6 +19,7 @@ import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletResponse;
 import com.querydsl.core.types.Predicate;
 import org.esupportail.publisher.domain.AbstractItem;
+import org.esupportail.publisher.domain.User;
 import org.esupportail.publisher.domain.enums.ContextType;
 import org.esupportail.publisher.domain.enums.DisplayOrderType;
 import org.esupportail.publisher.domain.enums.ItemStatus;
@@ -33,8 +34,10 @@ import org.esupportail.publisher.service.ReadingStatisticsService;
 import org.esupportail.publisher.web.rest.dto.ActionDTO;
 import org.esupportail.publisher.web.rest.dto.ReadingStatisticsDTO;
 import org.esupportail.publisher.web.rest.util.PaginationUtil;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Instant;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.querydsl.QSort;
 import org.springframework.http.HttpHeaders;
@@ -73,6 +76,9 @@ public class ItemResource {
 
     @Inject
     private ReadingStatisticsService readingStatisticsService;
+
+    @Inject
+    private JsonMapper objectMapper;
 
     /**
      * POST  /items -> Create a new item.
@@ -119,8 +125,13 @@ public class ItemResource {
         if (model == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        BeanUtils.copyProperties(item, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        itemRepository.save(model);
+        // both already resolved to the real subtype via @JsonTypeInfo - no instanceof dispatch needed
+        final User createdBy = model.getCreatedBy();
+        final Instant createdDate = model.getCreatedDate();
+        AbstractItem merged = objectMapper.updateValue(model, item);
+        merged.setCreatedBy(createdBy);
+        merged.setCreatedDate(createdDate);
+        itemRepository.save(merged);
         return ResponseEntity.ok().build();
     }
 

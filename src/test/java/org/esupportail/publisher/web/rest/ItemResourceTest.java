@@ -156,6 +156,7 @@ public class ItemResourceTest {
         RedactorResource redactorResource = new RedactorResource();
         ReflectionTestUtils.setField(itemResource, "itemRepository", itemRepository);
         ReflectionTestUtils.setField(itemResource, "permissionService", permissionService);
+        ReflectionTestUtils.setField(itemResource, "objectMapper", objectMapper);
         ReflectionTestUtils.setField(organizationResource, "organizationRepository", organizationRepository);
         ReflectionTestUtils.setField(itemResource, "contentService", contentService);
         ReflectionTestUtils.setField(redactorResource, "redactorRepository", redactorRepository);

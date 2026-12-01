@@ -25,6 +25,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.esupportail.publisher.domain.AbstractClassification;
 import org.esupportail.publisher.domain.Publisher;
+import org.esupportail.publisher.domain.User;
 import org.esupportail.publisher.domain.enums.ContextType;
 import org.esupportail.publisher.domain.enums.PermissionType;
 import org.esupportail.publisher.domain.util.ClassificationList;
@@ -35,8 +36,10 @@ import org.esupportail.publisher.security.IPermissionService;
 import org.esupportail.publisher.security.SecurityConstants;
 import org.esupportail.publisher.service.HighlightedClassificationService;
 import org.esupportail.publisher.service.bean.HighlightedClassification;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Instant;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PostAuthorize;
@@ -74,6 +77,9 @@ public class ClassificationResource {
     @Inject
     private HighlightedClassificationService highlightedClassificationService;
 
+    @Inject
+    private JsonMapper objectMapper;
+
     /**
      * POST  /classifications -> Create a new classification.
      */
@@ -109,8 +115,13 @@ public class ClassificationResource {
         if (model == null) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        BeanUtils.copyProperties(classification, model, "id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        classificationRepository.save(model);
+        // both already resolved to the real subtype via @JsonTypeInfo - no instanceof dispatch needed
+        final User createdBy = model.getCreatedBy();
+        final Instant createdDate = model.getCreatedDate();
+        AbstractClassification merged = objectMapper.updateValue(model, classification);
+        merged.setCreatedBy(createdBy);
+        merged.setCreatedDate(createdDate);
+        classificationRepository.save(merged);
         return ResponseEntity.ok().build();
     }
 

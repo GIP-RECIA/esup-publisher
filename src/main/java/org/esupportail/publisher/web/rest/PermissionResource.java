@@ -26,6 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.esupportail.publisher.domain.AbstractPermission;
 import org.esupportail.publisher.domain.PermissionOnContext;
+import org.esupportail.publisher.domain.User;
 import org.esupportail.publisher.domain.enums.ContextType;
 import org.esupportail.publisher.repository.PermissionRepository;
 import org.esupportail.publisher.repository.predicates.PermissionPredicates;
@@ -35,8 +36,10 @@ import org.esupportail.publisher.security.SecurityConstants;
 import com.google.common.collect.Lists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Instant;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PostAuthorize;
@@ -64,6 +67,9 @@ public class PermissionResource {
 
     @Inject
     private IPermissionService permissionService;
+
+    @Inject
+    private JsonMapper objectMapper;
 
 	/**
 	 * POST /permissions -> Create a new AbstractPermission.
@@ -96,8 +102,13 @@ public class PermissionResource {
         if(model == null){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        BeanUtils.copyProperties(permission, model,"id", "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate");
-        permissionRepository.save(model);
+        // both already resolved to the real subtype via @JsonTypeInfo - no instanceof dispatch needed
+        final User createdBy = model.getCreatedBy();
+        final Instant createdDate = model.getCreatedDate();
+        AbstractPermission merged = objectMapper.updateValue(model, permission);
+        merged.setCreatedBy(createdBy);
+        merged.setCreatedDate(createdDate);
+        permissionRepository.save(merged);
         return ResponseEntity.ok().build();
 	}
 

@@ -43,6 +43,7 @@ import org.esupportail.publisher.repository.EvaluatorRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -50,6 +51,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Test class for the EvaluatorResource REST controller.
@@ -73,6 +75,8 @@ public class EvaluatorResourceTest {
 
 	@Inject
 	private EvaluatorRepository<AbstractEvaluator> evaluatorRepository;
+	@Autowired
+	private JsonMapper objectMapper;
 
 	private MockMvc restEvaluatorMockMvc;
 	private AbstractEvaluator evaluator;
@@ -83,6 +87,7 @@ public class EvaluatorResourceTest {
 		EvaluatorResource evaluatorResource = new EvaluatorResource();
 		ReflectionTestUtils.setField(evaluatorResource, "evaluatorRepository",
 				evaluatorRepository);
+		ReflectionTestUtils.setField(evaluatorResource, "objectMapper", objectMapper);
 		this.restEvaluatorMockMvc = MockMvcBuilders.standaloneSetup(
 				evaluatorResource).build();
 	}
