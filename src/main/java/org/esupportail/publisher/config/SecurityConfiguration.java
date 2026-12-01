@@ -228,6 +228,9 @@ public class SecurityConfiguration {
     @Order(2)
     public SecurityFilterChain configure(HttpSecurity http, ServiceUrlHelper serviceUrlHelper) throws Exception {
         http.cors(Customizer.withDefaults())
+            // CAS back-channel SLO is a server-to-server POST to "/" with no CSRF token -
+            // CsrfFilter runs before CustomSingleSignOutFilter and rejects it otherwise.
+            .csrf(csrf -> csrf.ignoringRequestMatchers(PathPatternRequestMatcher.pathPattern("/")))
             .addFilterAfter(new CsrfCookieGeneratorFilter(), CsrfFilter.class)
             .exceptionHandling(exceptionHandling -> exceptionHandling.authenticationEntryPoint(authenticationEntryPoint(serviceUrlHelper)))
             .addFilterBefore(casAuthenticationFilter(serviceUrlHelper), BasicAuthenticationFilter.class)

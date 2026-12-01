@@ -50,13 +50,16 @@ public final class CustomSingleSignOutFilter extends AbstractConfigurationFilter
 
     public void init(final FilterConfig filterConfig) throws ServletException {
     	super.init(filterConfig);
-    	
+
         if (!isIgnoreInitConfiguration()) {
         	HANDLER.setArtifactParameterName(getString(ConfigurationKeys.ARTIFACT_PARAMETER_NAME));
             HANDLER.setLogoutParameterName(getString(ConfigurationKeys.LOGOUT_PARAMETER_NAME));
             HANDLER.setFrontLogoutParameterName(getString(new ConfigurationKey<String>("frontLogoutParameterName", "SAMLRequest")));
             HANDLER.setRelayStateParameterName(getString(ConfigurationKeys.RELAY_STATE_PARAMETER_NAME));
-            HANDLER.setCasServerUrlPrefix(getString(new ConfigurationKey<String>("casServerUrlPrefix", "")));
+            final String configuredCasServerUrlPrefix = getString(new ConfigurationKey<String>("casServerUrlPrefix", ""));
+            if (org.apereo.cas.client.util.CommonUtils.isNotBlank(configuredCasServerUrlPrefix)) {
+                HANDLER.setCasServerUrlPrefix(configuredCasServerUrlPrefix);
+            }
             HANDLER.setArtifactParameterOverPost(getBoolean(ConfigurationKeys.ARTIFACT_PARAMETER_OVER_POST));
             HANDLER.setEagerlyCreateSessions(getBoolean(ConfigurationKeys.EAGERLY_CREATE_SESSIONS));
         }
