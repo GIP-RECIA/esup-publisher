@@ -136,7 +136,7 @@ export default {
             subject: {
               modelId: target.modelId,
               displayName: null,
-              foundOnExternalSource: null,
+              foundOnExternalSource: false,
             },
             subscribeType: 'FORCED',
           })
