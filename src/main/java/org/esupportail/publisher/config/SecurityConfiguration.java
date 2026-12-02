@@ -31,7 +31,9 @@ import org.esupportail.publisher.security.CustomCasAuthenticationEntryPoint;
 import org.esupportail.publisher.security.CustomCasAuthenticationProvider;
 import org.esupportail.publisher.security.CustomSingleSignOutFilter;
 import org.esupportail.publisher.security.HasIpRangeExpressionCreator;
+import org.esupportail.publisher.security.SoffitPrincipalResolutionFilter;
 import org.esupportail.publisher.security.UserDetailsServiceFromCAS;
+import org.esupportail.publisher.security.UserDetailsServiceFromSoffit;
 import org.esupportail.publisher.service.bean.ServiceUrlHelper;
 import org.esupportail.publisher.web.FeedController;
 import org.esupportail.publisher.web.filter.CsrfCookieGeneratorFilter;
@@ -206,17 +208,25 @@ public class SecurityConfiguration {
     }
 
     @Bean
+    public UserDetailsServiceFromSoffit userDetailsServiceSoffit() {
+        return new UserDetailsServiceFromSoffit();
+    }
+
+    @Bean
     @Order(1) // Priorité élevée pour les URLs liées à JWT
-    public SecurityFilterChain configureSoffit(HttpSecurity http) throws Exception {
+    public SecurityFilterChain configureSoffit(HttpSecurity http, UserDetailsServiceFromSoffit userDetailsServiceSoffit) throws Exception {
 
         final SoffitJwtAuthenticationFilter soffitFilter =
             new SoffitJwtAuthenticationFilter(new SoffitJwtValidator(esupPublisherProperties.getSecurity().getSoffitJwtSigningKey()));
+        final SoffitPrincipalResolutionFilter soffitPrincipalResolutionFilter =
+            new SoffitPrincipalResolutionFilter(userDetailsServiceSoffit);
 
         http.securityMatcher("/news/**")
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .addFilterBefore(soffitFilter, BasicAuthenticationFilter.class)
+            .addFilterAfter(soffitPrincipalResolutionFilter, SoffitJwtAuthenticationFilter.class)
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers("/news/home").permitAll() // URLs publiques
                 .requestMatchers("/news/**").authenticated()); // URLs nécessitant une authentification JWT
