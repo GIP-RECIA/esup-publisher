@@ -50,7 +50,7 @@ public class SecurityProperties {
                 .collect(Collectors.joining("\",\"", "[\"", "\"]"))
                 + ",\n \"protocol\":\"" + protocol + "\""
                 + ",\n \"idKeyProvider\":\"" + idKeyProvider + "\""
-                + ",\n \"soffitJwtSigningKey\":\"" + soffitJwtSigningKey + "\""
+                + ",\n \"soffitJwtSigningKey\":\"*******\""
                 + "\n}\n}";
     }
 }
