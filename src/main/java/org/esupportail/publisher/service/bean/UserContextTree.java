@@ -199,7 +199,7 @@ public class UserContextTree {
         if (userTreeLoaded) {
             if (this.superAdmin) return PermissionType.ADMIN;
             if (contexts.containsKey(ctx)) return contexts.get(ctx).getPermsType();
-            log.warn("Call getRoleFromContextTree - ContextKey {} not found in User Tree !", ctx);
+            log.debug("Call getRoleFromContextTree - ContextKey {} not found in User Tree !", ctx);
         } else {
             log.warn("Call getRoleFromContextTree - User Tree is not loaded !");
         }
@@ -213,7 +213,7 @@ public class UserContextTree {
                 UserContextInfos infos = contexts.get(ctx);
                 return new Pair<>(infos.getPermsType(), infos.getPermsObject());
             }
-            log.warn("Call getPermsFromContextTree - ContextKey {} not found in User Tree !", ctx);
+            log.debug("Call getPermsFromContextTree - ContextKey {} not found in User Tree !", ctx);
         } else {
             log.warn("Call getPermsFromContextTree - User Tree is not loaded !");
         }
