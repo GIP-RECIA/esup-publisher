@@ -22,6 +22,27 @@
 }
 */
 
+:root{
+    --icon-fold-font-family: 'Font Awesome 5 Free';
+    --icon-fold-font-weight: 900;
+    --icon-unfold-font-family: 'Font Awesome 5 Free';
+    --icon-unfold-font-weight: 900;
+    --icon-font-family: 'Font Awesome 5 Free';
+    --icon-font-weight: 900;
+    --icon-validate-font-family: 'Font Awesome 5 Free';
+    --icon-validate-font-weight: 900;
+    --icon-cancel-font-family: 'Font Awesome 5 Free';
+    --icon-cancel-font-weight: 900;
+    --icon-plus-font-family: 'Font Awesome 5 Free';
+    --icon-plus-font-weight: 900;
+    --icon-users-font-family: 'Font Awesome 5 Free';
+    --icon-users-font-weight: 900;
+    --icon-question-font-family: 'Font Awesome 5 Free';
+    --icon-question-font-weight: 900;
+    --icon-search-font-family: 'Font Awesome 5 Free';
+    --icon-search-font-weight: 900;
+}
+
 // Variables pour les thèmes
 .esup-publisher {
   // Thème par défaut
@@ -1698,20 +1719,6 @@ esup-edit-evaluator {
   --icon-4-font-family: 'Font Awesome 5 Free';
   --icon-4-font-weight: 900;
   --icon-4-content: '\f1ea';
-  --icon-fold-font-family: 'Font Awesome 5 Free';
-  --icon-fold-font-weight: 900;
-  --icon-unfold-font-family: 'Font Awesome 5 Free';
-  --icon-unfold-font-weight: 900;
-  --icon-font-family: 'Font Awesome 5 Free';
-  --icon-font-weight: 900;
-  --icon-validate-font-family: 'Font Awesome 5 Free';
-  --icon-validate-font-weight: 900;
-  --icon-cancel-font-family: 'Font Awesome 5 Free';
-  --icon-cancel-font-weight: 900;
-  --icon-plus-font-family: 'Font Awesome 5 Free';
-  --icon-plus-font-weight: 900;
-  --icon-users-font-family: 'Font Awesome 5 Free';
-  --icon-users-font-weight: 900;
 }
 
 /* ========================================
