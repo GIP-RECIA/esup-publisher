@@ -144,7 +144,6 @@ public class UserContextLoaderServiceImpl implements UserContextLoaderService {
             }
             return;
         }
-        log.warn("========================= WARNING loadingUserTree ========================");
 		userSessionTree.processingLoading();
 		if (authorities.contains(new SimpleGrantedAuthority(AuthoritiesConstants.ADMIN))) {
 			userSessionTree.setSuperAdmin(true);

@@ -41,7 +41,7 @@ public class CustomPermissionEvaluator implements PermissionEvaluator {
 			Object targetDomainObject, Object permission) {
 
         if (!checkAuthentication(authentication)) {
-            log.error("Authentication has something wrong, check that the user is authenticated and security is wheel implemented !");
+            log.debug("Authentication has something wrong, check that the user is authenticated and security is wheel implemented !");
             return false;
         }
         if (targetDomainObject == null || !(targetDomainObject instanceof IContext)){
@@ -68,7 +68,7 @@ public class CustomPermissionEvaluator implements PermissionEvaluator {
 	public boolean hasPermission(Authentication authentication,
 			Serializable targetId, String targetType, Object permission) {
         if (!checkAuthentication(authentication)) {
-            log.error("Authentication has something wrong, check that the user is authenticated and security is wheel implemented !");
+            log.debug("Authentication has something wrong, check that the user is authenticated and security is wheel implemented !");
             return false;
         }
 		log.debug(

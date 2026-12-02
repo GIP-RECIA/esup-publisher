@@ -391,7 +391,7 @@ public final class CustomSingleSignOutHandler {
             try {
                 request.logout();
             } catch (final ServletException e) {
-                log.debug("Error performing request.logout.");
+                log.debug("Error performing request.logout.", e);
             }
         }
     }
