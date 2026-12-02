@@ -34,12 +34,6 @@ export default {
     loginModalOpened() {
       return store.getLoginModalOpened
     },
-    extendedUportalHeader() {
-      return ConfigurationService.confInjectedWebComponents?.find(c => c.name === 'extended-uportal-header')
-    },
-    extendedUportalFooter() {
-      return ConfigurationService.confInjectedWebComponents?.find(c => c.name === 'extended-uportal-footer')
-    },
   },
   created() {
     // Ajout du script iframe-resizer si on est dans une iFrame
@@ -120,22 +114,28 @@ export default {
       if (!injectedWebComponents)
         return
 
-      injectedWebComponents.forEach(({ data }) => {
+      const injectWebComponent = (name, selector, data) => {
         if (document.querySelector(`script[src="${data.componentPath}"]`))
           return
+
         const script = document.createElement('script')
         script.setAttribute('src', data.componentPath)
         document.head.appendChild(script)
-      })
+
+        const component = document.createElement(name)
+        Object.entries(data.props).forEach(([key, value]) => {
+          component.setAttribute(key, value)
+        })
+        document.body.querySelector(selector).appendChild(component)
+      }
+
+      injectedWebComponents.forEach(({ name, selector, data }) => injectWebComponent(name, selector, data))
     },
   },
 }
 </script>
 
 <template>
-  <header v-if="!isIframe()">
-    <extended-uportal-header v-if="extendedUportalHeader" v-bind="extendedUportalHeader.data.props" />
-  </header>
   <div :class="getMainClass">
     <div v-if="environment === 'development'" class="development" />
     <div class="container-navbar">
@@ -159,7 +159,4 @@ export default {
       </div>
     </div>
   </div>
-  <footer v-if="!isIframe()">
-    <extended-uportal-footer v-if="extendedUportalFooter" v-bind="extendedUportalFooter.data.props" />
-  </footer>
 </template>
