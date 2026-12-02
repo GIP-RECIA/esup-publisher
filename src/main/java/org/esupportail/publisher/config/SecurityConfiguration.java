@@ -248,6 +248,13 @@ public class SecurityConfiguration {
 
 
 
+        WebExpressionAuthorizationManager adminOrPrometheusIp = new WebExpressionAuthorizationManager(
+            "hasRole('" + AuthoritiesConstants.ADMIN + "') or (" + prometeusIpAdressFilter(esupPublisherProperties).getExpression()
+                + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))");
+        WebExpressionAuthorizationManager anonymousAndPublishedIp = new WebExpressionAuthorizationManager(
+            "hasRole('" + AuthoritiesConstants.ANONYMOUS + "') and (" + servicesPublishedIpAdressFilter(esupPublisherProperties).getExpression()
+                + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))");
+
         http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -265,31 +272,16 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/enums/**").permitAll()
                 .requestMatchers("/api/conf/**").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
+                .requestMatchers("/api/account").authenticated()
                 .requestMatchers("/api/**").hasAuthority(AuthoritiesConstants.USER)
-                .requestMatchers("/management/health").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ADMIN + "') or (" + prometeusIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
-                .requestMatchers("/management/health/**").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ADMIN + "') or (" + prometeusIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
-                .requestMatchers("/management/info").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ADMIN + "') or (" + prometeusIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
-                .requestMatchers("/management/prometheus").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ADMIN + "') or (" + prometeusIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
+                .requestMatchers("/management/health", "/management/health/**", "/management/info", "/management/prometheus").access(adminOrPrometheusIp)
                 .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
                 .requestMatchers("/api-docs/**").hasAuthority(AuthoritiesConstants.ADMIN)
-                .requestMatchers("/published/**").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ANONYMOUS + "') and (" + servicesPublishedIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
-                .requestMatchers(FeedController.PRIVATE_RSS_FEED_URL_PATH + "**").access(new WebExpressionAuthorizationManager("hasRole('" + AuthoritiesConstants.ANONYMOUS + "') and (" + servicesPublishedIpAdressFilter(esupPublisherProperties).getExpression()
-                            + " or hasIpAddress('127.0.0.1/32') or hasIpAddress('::1'))"))
+                .requestMatchers("/published/**", FeedController.PRIVATE_RSS_FEED_URL_PATH + "**").access(anonymousAndPublishedIp)
                 .requestMatchers(FeedController.FEED_CONTROLLER_PATH + "/**").permitAll()
                 .requestMatchers(PROTECTED_PATH + "**").authenticated()
-                .requestMatchers("/view/**").permitAll()
-                .requestMatchers("/css/**").permitAll()
-                .requestMatchers("/images/**").permitAll()
-                .requestMatchers("/files/**").permitAll()
-                .requestMatchers("/fonts/**").permitAll()
-                .requestMatchers("/public/**").permitAll()
-                .requestMatchers("/static/**").permitAll()
-                .requestMatchers("/ui/**").permitAll()
+                .requestMatchers("/view/**", "/css/**", "/images/**", "/files/**", "/fonts/**", "/public/**", "/static/**", "/ui/**").permitAll()
+                .requestMatchers("/error").permitAll()
                 .requestMatchers("/").permitAll() // StaticRedirectionController.root() -> redirect:/ui/
                 .anyRequest().denyAll())
             .authenticationManager(authenticationManager(serviceUrlHelper))
