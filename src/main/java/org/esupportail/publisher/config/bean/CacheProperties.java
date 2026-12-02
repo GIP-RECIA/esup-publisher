@@ -15,9 +15,7 @@
  */
 package org.esupportail.publisher.config.bean;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-
 import lombok.Data;
 import org.springframework.validation.annotation.Validated;
 
@@ -28,12 +26,14 @@ public class CacheProperties {
     private long timeToLiveSeconds = 3600;
     @Min(10)
     private long maxEntries = 1000;
+    private long soffitUserTimeToLiveSeconds = 600;
 
     @Override
     public String toString() {
         return "{\n\"CacheProperties\":{"
                 + "\n \"timeToLiveSeconds\":\"" + timeToLiveSeconds + "\""
                 + ",\n \"maxEntries\":\"" + maxEntries + "\""
+                + ",\n \"soffitUserTimeToLiveSeconds\":\"" + soffitUserTimeToLiveSeconds + "\""
                 + "\n}\n}";
     }
 }

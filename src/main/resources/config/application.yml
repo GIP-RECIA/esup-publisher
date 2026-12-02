@@ -161,6 +161,10 @@ app:
   news:
     overview-size: 3
     pageSize: 10
+  cache:
+    time-to-live-seconds: 3600
+    max-entries: 1000
+    soffit-user-time-to-live-seconds: 600
   api-docs:
     default-include-pattern: ${server.servlet.context-path:}/api/**
     management-include-pattern: ${server.servlet.context-path:}/management/**

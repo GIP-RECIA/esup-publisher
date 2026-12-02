@@ -33,7 +33,10 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class CacheConfiguration {
 
+    public static final String SOFFIT_USER_DETAILS_CACHE = "SoffitUserDetails";
+
     private final javax.cache.configuration.Configuration<Object, Object> jcacheConfiguration;
+    private final javax.cache.configuration.Configuration<Object, Object> soffitUserDetailsJcacheConfiguration;
 
     public CacheConfiguration(ESUPPublisherProperties esupPublisherProperties) throws IllegalStateException {
         long defaultNbEntries = esupPublisherProperties.getCache().getMaxEntries();
@@ -42,6 +45,13 @@ public class CacheConfiguration {
             CacheConfigurationBuilder.newCacheConfigurationBuilder(Object.class, Object.class,
                 ResourcePoolsBuilder.heap(defaultNbEntries))
                 .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(Duration.ofSeconds(defaultTTL)))
+                .build());
+
+        long soffitUserTTL = esupPublisherProperties.getCache().getSoffitUserTimeToLiveSeconds();
+        soffitUserDetailsJcacheConfiguration = Eh107Configuration.fromEhcacheCacheConfiguration(
+            CacheConfigurationBuilder.newCacheConfigurationBuilder(Object.class, Object.class,
+                ResourcePoolsBuilder.heap(defaultNbEntries))
+                .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(Duration.ofSeconds(soffitUserTTL)))
                 .build());
     }
 
@@ -76,14 +86,19 @@ public class CacheConfiguration {
             createCache(cm, "feed");
             createCache(cm, "actualiteByPublisher");
             //createCache(cm, org.esupportail.publisher.domain.AbstractClassification.class.getName() + ".books");
+            createCache(cm, SOFFIT_USER_DETAILS_CACHE, soffitUserDetailsJcacheConfiguration);
         };
     }
 
     private void createCache(javax.cache.CacheManager cm, String cacheName) {
+        createCache(cm, cacheName, jcacheConfiguration);
+    }
+
+    private void createCache(javax.cache.CacheManager cm, String cacheName, javax.cache.configuration.Configuration<Object, Object> configuration) {
         javax.cache.Cache<Object, Object> cache = cm.getCache(cacheName);
         if (cache != null) {
             cache.clear();
         }
-        cm.createCache(cacheName, jcacheConfiguration);
+        cm.createCache(cacheName, configuration);
     }
 }

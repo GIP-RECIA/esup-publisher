@@ -18,6 +18,8 @@ package org.esupportail.publisher.security;
 import jakarta.transaction.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
+import org.esupportail.publisher.config.CacheConfiguration;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.AuthenticationUserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -38,5 +40,9 @@ public class UserDetailsServiceFromSoffit extends UserDetailServiceCommonRetriev
 		return this.loadUserByUsername(login);
 	}
 
+	@Cacheable(cacheNames = CacheConfiguration.SOFFIT_USER_DETAILS_CACHE, key = "#userName")
+	public CustomUserDetails loadUserByUsernameCached(String userName) throws UsernameNotFoundException {
+		return this.loadUserByUsername(userName);
+	}
 
 }
