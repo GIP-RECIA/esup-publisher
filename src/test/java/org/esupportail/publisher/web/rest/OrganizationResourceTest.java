@@ -26,6 +26,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
@@ -341,6 +344,37 @@ public class OrganizationResourceTest {
         assertThat(testOrganization.isAllowNotifications(), equalTo(UPDATED_ALLOW_NOTIFICATIONS));
         assertThat(testOrganization.getIdentifiers(), equalTo(UPDATED_IDS));
         assertThat(testOrganization.getCreatedBy().getId(), equalTo(createdById));
+    }
+
+    @Test
+    @Transactional
+    public void updateAsUserWithoutManagerPermissionIsForbidden() throws Exception {
+        // standaloneSetup() doesn't apply method-security AOP, so this exercises the manual permission check, not @PreAuthorize.
+        organization = organizationRepository.saveAndFlush(organization);
+
+        OrganizationResource resource = new OrganizationResource();
+        OrganizationService organizationService = new OrganizationService();
+        ReflectionTestUtils.setField(resource, "organizationRepository", organizationRepository);
+        ReflectionTestUtils.setField(resource, "userSessionTree", new UserContextTree());
+        ReflectionTestUtils.setField(resource, "organizationService", organizationService);
+        ReflectionTestUtils.setField(organizationService, "organizationRepository", organizationRepository);
+
+        IPermissionService noPermission = mock(IPermissionService.class);
+        when(noPermission.getRoleOfUserInContext(any(), any())).thenReturn(null);
+        ReflectionTestUtils.setField(resource, "permissionService", noPermission);
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(resource).build();
+
+        // Raw JSON, not a mutated managed entity - else Hibernate's dirty-checking flushes it regardless of the controller.
+        String body = "{\"id\": " + organization.getId() + ", \"name\": \"" + UPDATED_NAME + "\"}";
+        mockMvc.perform(
+            put("/api/organizations")
+                .contentType(TestUtil.APPLICATION_JSON_UTF8)
+                .content(body))
+            .andExpect(status().isForbidden());
+
+        // Nothing should have been persisted.
+        assertThat(organizationRepository.findById(organization.getId()).orElseThrow().getName(), equalTo(DEFAULT_NAME));
     }
 
     @Test

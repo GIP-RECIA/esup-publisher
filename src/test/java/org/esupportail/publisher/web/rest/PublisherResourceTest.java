@@ -25,6 +25,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
@@ -263,6 +266,35 @@ public class PublisherResourceTest {
         assertThat(testPublisher.getDisplayOrder(), equalTo(UPDATED_DISPLAY_ORDER));
         assertThat(testPublisher.getDefaultDisplayOrder(), equalTo(UPDATED_DEFAULT_DISPLAY_ORDER));
 
+    }
+
+    @Test
+    @Transactional
+    public void updateAsUserWithoutManagerPermissionIsForbidden() throws Exception {
+        // standaloneSetup() doesn't apply method-security AOP, so this exercises the manual permission check, not @PreAuthorize.
+        publisher = publisherRepository.saveAndFlush(publisher);
+
+        PublisherResource resource = new PublisherResource();
+        PublisherService publisherService = new PublisherService();
+        ReflectionTestUtils.setField(resource, "publisherRepository", publisherRepository);
+        ReflectionTestUtils.setField(resource, "publisherService", publisherService);
+        ReflectionTestUtils.setField(publisherService, "publisherRepository", publisherRepository);
+
+        IPermissionService noPermission = mock(IPermissionService.class);
+        when(noPermission.getRoleOfUserInContext(any(), any())).thenReturn(null);
+        ReflectionTestUtils.setField(resource, "permissionService", noPermission);
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(resource, publisherService).build();
+
+        // Raw JSON, not a mutated managed entity - else Hibernate's dirty-checking flushes it regardless of the controller.
+        String body = "{\"id\": " + publisher.getId() + ", \"displayName\": \"" + UPDATED_PUBLISHER_NAME + "\"}";
+        mockMvc.perform(
+            put("/api/publishers")
+                .contentType(TestUtil.APPLICATION_JSON_UTF8)
+                .content(body))
+            .andExpect(status().isForbidden());
+
+        assertThat(publisherRepository.findById(publisher.getId()).orElseThrow().getDisplayName(), equalTo(DEFAULT_PUBLISHER_NAME));
     }
 
     @Test
