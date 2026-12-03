@@ -1,5 +1,6 @@
 <script>
 import { Modal } from 'bootstrap'
+import EnumDatasService from '@/services/entities/enum/EnumDatasService.js'
 import OrganizationService from '@/services/entities/organization/OrganizationService.js'
 import { FormErrorType, FormValidationUtils } from '@/services/util/FormValidationUtils.js'
 
@@ -14,6 +15,7 @@ export default {
         description: null,
         displayOrder: 0,
         allowNotifications: false,
+        schoolHolidayZone: 'ORLEANS_TOURS',
         identifiers: [],
         id: null,
       },
@@ -22,6 +24,11 @@ export default {
       formValidator: new FormValidationUtils(),
       formErrors: FormErrorType,
     }
+  },
+  computed: {
+    schoolHolidayZoneList() {
+      return EnumDatasService.getSchoolHolidayZoneList()
+    },
   },
   // Listeners en charge de vérifier la validité des champs du formulaire
   watch: {
@@ -134,6 +141,7 @@ export default {
         description: null,
         displayOrder: 0,
         allowNotifications: false,
+        schoolHolidayZone: 'ORLEANS_TOURS',
         identifiers: [],
         id: null,
       }
@@ -279,6 +287,20 @@ export default {
                   name="allowNotifications"
                   value="true"
                 >
+              </div>
+              <div class="form-group">
+                <label for="schoolHolidayZone" class="control-label">{{ $t('organization.schoolHolidayZone') }}</label>
+                <select
+                  id="schoolHolidayZone"
+                  v-model="organization.schoolHolidayZone"
+                  class="form-select"
+                  name="schoolHolidayZone"
+                  required
+                >
+                  <option v-for="zone in schoolHolidayZoneList" :key="zone" :value="zone">
+                    {{ $t(`enum.schoolHolidayZone.${zone}`) }}
+                  </option>
+                </select>
               </div>
             </div>
             <div class="modal-footer">

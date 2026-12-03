@@ -44,5 +44,8 @@
     <include file="config/liquibase/changelog/20221116103346_changelog.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20250312101753_changelog.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20260914201510_permission_perm_nullable.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261004090000_right_to_disconnect.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261004100000_item_publication_datetimes.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261004110000_enable_right_to_disconnect.xml" relativeToChangelogFile="false"/>
     
 </databaseChangeLog>

@@ -18,7 +18,7 @@ package org.esupportail.publisher.service;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -44,6 +44,7 @@ import org.esupportail.publisher.domain.Filter;
 import org.esupportail.publisher.domain.Flash;
 import org.esupportail.publisher.domain.ItemClassificationOrder;
 import org.esupportail.publisher.domain.LinkedFileItem;
+import org.esupportail.publisher.domain.Publisher;
 import org.esupportail.publisher.domain.ReadingIndicator;
 import org.esupportail.publisher.domain.Redactor;
 import org.esupportail.publisher.domain.SubjectKeyExtended;
@@ -143,6 +144,9 @@ public class ContentService {
 	private RedactorRepository redactorRepository;
 
     @Inject
+    private RightToDisconnectService rightToDisconnectService;
+
+    @Inject
     private ReadingIndicatorRepository readingIndincatorRepository;
 
     public ResponseEntity<?> saveContent(final ContentDTO content) throws URISyntaxException {
@@ -173,6 +177,7 @@ public class ContentService {
         Set<Subscriber> oldSubscribers = isUpdate
             ? Sets.newHashSet(subscriberRepository.findAll(SubscriberPredicates.onCtx(content.getItem().getContextKey())))
             : null;
+        normalizePublicationStart(content.getItem(), authorizedClassifications);
 
         if (content.getTargets() == null || content.getTargets().isEmpty()) {
             return saveWithoutTargets(content, isUpdate, authentication, oldLinkedClassifications, resolution, oldSubscribers);
@@ -192,10 +197,11 @@ public class ContentService {
 		if (permType == null)
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		if (PermissionType.CONTRIBUTOR.getMask() < permType.getMask()) {
-			if (validation) {
-				item.setValidatedBy(SecurityUtils.getCurrentUser());
-				item.setValidatedDate(Instant.now());
-				if (item.getStartDate().isAfter(LocalDate.now())) {
+            if (PermissionType.CONTRIBUTOR.getMask() < permType.getMask()) {
+                if (validation) {
+                    normalizePublicationStart(item, getClassifications(item));
+                    item.setValidatedBy(SecurityUtils.getCurrentUser());
+				if (item.getStartDate().isAfter(LocalDateTime.now())) {
 					item.setStatus(ItemStatus.SCHEDULED);
 				} else {
 					item.setStatus(ItemStatus.PUBLISHED);
@@ -205,7 +211,7 @@ public class ContentService {
 				item.setValidatedDate(null);
 				item.setStatus(ItemStatus.PENDING);
             }
-            if (item.getEndDate() != null && item.getEndDate().isBefore(LocalDate.now())) {
+            if (item.getEndDate() != null && item.getEndDate().isBefore(LocalDateTime.now())) {
                 item.setStatus(ItemStatus.DRAFT);
             }
             itemRepository.save(item);
@@ -222,7 +228,7 @@ public class ContentService {
     private void forceDraftIfEndDateInvalid(AbstractItem item){
         // status DRAFT if endDate is mandatory and is null or if endDate is before now
         if ((!item.getRedactor().isOptionalPublishTime() && item.getEndDate() == null)
-            || (item.getEndDate() != null && item.getEndDate().isBefore(LocalDate.now()))) {
+            || (item.getEndDate() != null && item.getEndDate().isBefore(LocalDateTime.now()))) {
             item.setStatus(ItemStatus.DRAFT);
         }
     }
@@ -381,7 +387,7 @@ public class ContentService {
                 .getStatus()))) {
                 // lower rights in all classifications will applied for validation
                 if (resolution.lowerClassifPerm().getFirst().getMask() > PermissionType.CONTRIBUTOR.getMask()) {
-                    if (item.getStartDate().isAfter(LocalDate.now())) {
+                    if (item.getStartDate().isAfter(LocalDateTime.now())) {
                         item.setStatus(ItemStatus.SCHEDULED);
                     }
                     item.setValidatedBy(SecurityUtils.getCurrentUser());
@@ -460,7 +466,7 @@ public class ContentService {
         if (ItemStatus.PUBLISHED.equals(item.getStatus()) || ItemStatus.SCHEDULED.equals(item.getStatus())) {
             // lower rights in all classifications will applied for validation
             if (resolution.lowerClassifPerm().getFirst().getMask() > PermissionType.CONTRIBUTOR.getMask()) {
-                if (item.getStartDate().isAfter(LocalDate.now())) {
+                if (item.getStartDate().isAfter(LocalDateTime.now())) {
                     item.setStatus(ItemStatus.SCHEDULED);
                 }
                 item.setValidatedBy(SecurityUtils.getCurrentUser());
@@ -501,6 +507,32 @@ public class ContentService {
         }
 
         return buildSaveResponse(item, isUpdate, authentication);
+    }
+
+
+    private void normalizePublicationStart(final AbstractItem item, final Iterable<AbstractClassification> classifications) {
+        if (item.getStartDate() != null && hasRightToDisconnectEnabledPublisher(classifications)) {
+            item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+        }
+    }
+
+    private Set<AbstractClassification> getClassifications(final AbstractItem item) {
+        Set<AbstractClassification> classifications = new HashSet<>();
+        for (ItemClassificationOrder itemClassificationOrder : itemClassificationOrderRepository.findAll(
+            ItemPredicates.itemsClassOfItem(item.getId()))) {
+            classifications.add(itemClassificationOrder.getId().getAbstractClassification());
+        }
+        return classifications;
+    }
+
+    private boolean hasRightToDisconnectEnabledPublisher(final Iterable<AbstractClassification> classifications) {
+        for (AbstractClassification classification : classifications) {
+            Publisher publisher = classification.getPublisher();
+            if (publisher != null && publisher.isRightToDisconnectEnabled()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isValidatedLevelLink(final AbstractClassification classification) {
@@ -731,12 +763,27 @@ public class ContentService {
 		log.info("scheduled task changed state to ARCHIVED of {} items !", nbUpdates);
 	}
 
-	@Scheduled(cron = "1 10 0 * * ?")
+	@Scheduled(cron = "0 0 * * * ?")
     @SchedulerLock(name = "ContentService_publishScheduledContents",
         lockAtLeastFor = "PT1M", lockAtMostFor = "PT5M")
 	public void publishScheduledContents() {
 		log.warn("################### Launch scheduled task publishScheduledContents to change state of items !");
-		Integer nbUpdates = itemRepository.publishScheduled();
+		int nbUpdates = 0;
+		for (AbstractItem item : itemRepository.findAll(ItemPredicates.OwnedItemsOfStatus(null, ItemStatus.SCHEDULED.getId(), null))) {
+			Set<AbstractClassification> classifications = getClassifications(item);
+			if (hasRightToDisconnectEnabledPublisher(classifications)) {
+				item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+				if (!rightToDisconnectService.isDue(item.getStartDate(), item.getOrganization())) {
+					itemRepository.save(item);
+					continue;
+				}
+			} else if (item.getStartDate().isAfter(LocalDateTime.now())) {
+				continue;
+			}
+			item.setStatus(ItemStatus.PUBLISHED);
+			itemRepository.save(item);
+			nbUpdates++;
+		}
 		log.info("scheduled task changed state to PUBLISHED of {} items !", nbUpdates);
 	}
 

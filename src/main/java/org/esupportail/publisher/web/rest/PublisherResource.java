@@ -126,7 +126,6 @@ public class PublisherResource {
         return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 
-
     /**
      * PUT  /publishers -> Do update action on an existing publisher.
      */

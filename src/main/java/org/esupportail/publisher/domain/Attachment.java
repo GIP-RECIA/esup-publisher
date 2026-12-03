@@ -29,7 +29,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @author GIP RECIA - Julien Gribonvald 2 juin 2017
@@ -65,7 +65,7 @@ public class Attachment extends AbstractItem implements Serializable {
      * @param redactor
      */
     public Attachment(final String title, final String enclosure,
-                      final LocalDate startDate, final LocalDate endDate,
+                       final LocalDateTime startDate, final LocalDateTime endDate,
                       final Instant validatedDate, final User validatedBy,
                       final ItemStatus status, final String summary, final Boolean rssAllowed,
                       final Boolean highlight, final Organization organization, final Redactor redactor) {

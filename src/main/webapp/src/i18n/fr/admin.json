@@ -3,6 +3,16 @@
     "title": "Administration",
     "main": {
       "text": "Menu d'administration"
+    },
+    "schoolHolidays": {
+      "title": "Congés scolaires",
+      "description": "Mettre à jour manuellement le calendrier des congés scolaires depuis l'API officielle.",
+      "refresh": "Mettre à jour le calendrier",
+      "success": "Le calendrier a été mis à jour.",
+      "error": "La mise à jour a échoué. Le dernier calendrier valide est conservé.",
+      "empty": "Aucune période disponible.",
+      "academy": "Académie",
+      "allAcademies": "Toutes les académies"
     }
   }
 }

@@ -11,6 +11,7 @@ class EnumDatasService {
   OperatorTypeList
   PermissionClassList
   PermissionTypeList
+  SchoolHolidayZoneList
   StringEvaluationModeList
   SubjectTypeList
   SubscribeTypeList
@@ -30,6 +31,7 @@ class EnumDatasService {
           this.OperatorTypeList = response.data.OperatorType
           this.PermissionClassList = response.data.PermissionClass
           this.PermissionTypeList = response.data.PermissionType
+          this.SchoolHolidayZoneList = response.data.SchoolHolidayZone
           this.StringEvaluationModeList = response.data.StringEvaluationMode
           this.SubjectTypeList = response.data.SubjectType
           this.SubscribeTypeList = response.data.SubscribeType
@@ -111,6 +113,13 @@ class EnumDatasService {
       this.init()
     }
     return this.PermissionTypeList
+  }
+
+  getSchoolHolidayZoneList() {
+    if (!this.SchoolHolidayZoneList) {
+      this.init()
+    }
+    return this.SchoolHolidayZoneList
   }
 
   getStringEvaluationModeList() {

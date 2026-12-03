@@ -74,11 +74,20 @@ public class ContentServiceTest {
     public void publishScheduledContents_PublishesScheduledItems() {
         final ContentService contentService = new ContentService();
         final ItemRepository<AbstractItem> itemRepository = mock(ItemRepository.class);
+        final ItemClassificationOrderRepository itemClassificationOrderRepository = mock(ItemClassificationOrderRepository.class);
+        final AbstractItem item = new News();
+        item.setId(42L);
+        item.setStatus(ItemStatus.SCHEDULED);
+        item.setStartDate(java.time.LocalDateTime.now().minusHours(1));
         ReflectionTestUtils.setField(contentService, "itemRepository", itemRepository);
+        ReflectionTestUtils.setField(contentService, "itemClassificationOrderRepository", itemClassificationOrderRepository);
+        when(itemRepository.findAll(any(Predicate.class))).thenReturn(Collections.singletonList(item));
+        when(itemClassificationOrderRepository.findAll(any(Predicate.class))).thenReturn(Collections.emptyList());
 
         contentService.publishScheduledContents();
 
-        verify(itemRepository).publishScheduled();
+        assertEquals(ItemStatus.PUBLISHED, item.getStatus());
+        verify(itemRepository).save(item);
     }
 
     @Test

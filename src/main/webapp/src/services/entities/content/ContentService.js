@@ -10,8 +10,8 @@ class ContentService {
     return FetchWrapper.getJson(`api/contents/${id}`).then((response) => {
       if (response.data) {
         addBaseUrlToBodyLinks(response.data)
-        response.data.item.endDate = DateUtils.convertLocalDateFromServer(response.data.item.endDate)
-        response.data.item.startDate = DateUtils.convertLocalDateFromServer(response.data.item.startDate)
+        response.data.item.endDate = DateUtils.convertLocalDateTimeFromServer(response.data.item.endDate)
+        response.data.item.startDate = DateUtils.convertLocalDateTimeFromServer(response.data.item.startDate)
         response.data.item.validatedDate = DateUtils.convertDateTimeFromServer(response.data.item.validatedDate)
         response.data.item.createdDate = DateUtils.convertDateTimeFromServer(response.data.item.createdDate)
         response.data.item.lastModifiedDate = DateUtils.convertDateTimeFromServer(response.data.item.lastModifiedDate)
@@ -23,16 +23,16 @@ class ContentService {
   update(content) {
     const copy = Object.assign({}, content)
     removeBaseUrlToBodyLinks(content)
-    copy.item.startDate = DateUtils.convertLocalDateToServer(copy.item.startDate)
-    copy.item.endDate = DateUtils.convertLocalDateToServer(copy.item.endDate)
+    copy.item.startDate = DateUtils.convertLocalDateTimeToServer(copy.item.startDate)
+    copy.item.endDate = DateUtils.convertLocalDateTimeToServer(copy.item.endDate)
     return FetchWrapper.putJson('api/contents', copy)
   }
 
   save(content) {
     const copy = Object.assign({}, content)
     removeBaseUrlToBodyLinks(content)
-    copy.item.startDate = DateUtils.convertLocalDateToServer(copy.item.startDate)
-    copy.item.endDate = DateUtils.convertLocalDateToServer(copy.item.endDate)
+    copy.item.startDate = DateUtils.convertLocalDateTimeToServer(copy.item.startDate)
+    copy.item.endDate = DateUtils.convertLocalDateTimeToServer(copy.item.endDate)
     return FetchWrapper.postJson('api/contents', copy)
   }
 

@@ -23,7 +23,7 @@ import org.esupportail.publisher.web.rest.dto.SubjectDTO;
 import org.esupportail.publisher.web.rest.dto.SubscriberFormDTO;
 
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -344,8 +344,8 @@ public final class ObjTest {
 		return SubscribeType.valueOf(rnd.nextInt(SubscribeType.values().length - 1));
 	}
 
-	public static LocalDate instantToLocalDate(final Instant instant) {
-	    return instant.atZone(ZoneId.systemDefault()).toLocalDate();
+	public static LocalDateTime instantToLocalDate(final Instant instant) {
+		return instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
     }
 
 }

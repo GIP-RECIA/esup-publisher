@@ -166,7 +166,7 @@ public class PublisherAtomFeedView extends AbstractAtomFeedView {
                     item.setContributors(Lists.newArrayList(contributor));
                 }
                 if (publication.getStartDate() != null)
-                    item.setPublished(Date.from(publication.getStartDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                    item.setPublished(Date.from(publication.getStartDate().atZone(ZoneId.systemDefault()).toInstant()));
                 if (publication.getCreatedDate() != null)
                     item.setCreated(Date.from(publication.getCreatedDate()));
                 if (publication.getLastModifiedDate() != null)

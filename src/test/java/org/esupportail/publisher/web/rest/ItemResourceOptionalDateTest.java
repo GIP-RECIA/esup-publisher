@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
@@ -98,11 +98,11 @@ public class ItemResourceOptionalDateTest {
     private static final String UPDATED_SUMMARY = "UPDATED_TEXT";
     private static final String DEFAULT_ENCLOSURE = "http://un.domaine.fr/path/file.jpg";
     private static final String UPDATED_ENCLOSURE = "http://deux.domaine.fr/path/media.png";
-    private static final LocalDate DEFAULT_END_DATE = null;
+    private static final LocalDateTime DEFAULT_END_DATE = null;
     private static final String DEFAULT_END_DATE_STRING = (DEFAULT_END_DATE == null) ? null : DEFAULT_END_DATE.toString();
-    private static final LocalDate UPDATED_END_DATE = LocalDate.now().plusMonths(1);
-    private static final LocalDate DEFAULT_START_DATE = LocalDate.now();
-    private static final LocalDate UPDATED_START_DATE = LocalDate.now().minusDays(1);
+    private static final LocalDateTime UPDATED_END_DATE = LocalDateTime.now().plusMonths(1).toLocalDate().atTime(23, 59);
+    private static final LocalDateTime DEFAULT_START_DATE = LocalDateTime.now().toLocalDate().atStartOfDay();
+    private static final LocalDateTime UPDATED_START_DATE = LocalDateTime.now().minusDays(1).toLocalDate().atStartOfDay();
     private static final ItemStatus DEFAULT_STATUS = ItemStatus.DRAFT;
     private static final ItemStatus UPDATED_STATUS = ItemStatus.PENDING;
     private static final Boolean DEFAULT_RSS_ALLOWED = true;

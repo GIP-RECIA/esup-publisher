@@ -26,7 +26,7 @@ import lombok.Setter;
 import lombok.ToString;
 import org.esupportail.publisher.domain.enums.ItemStatus;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @ToString(callSuper=true)
 public class FlashDTO extends ItemDTO implements Serializable {
@@ -60,7 +60,7 @@ public class FlashDTO extends ItemDTO implements Serializable {
      * @param lastUpdateBy
      */
     public FlashDTO(@NotNull final Long modelId, @NotNull final String title, final String enclosure,
-                    @NotNull final String body, @NotNull final LocalDate startDate, final LocalDate endDate,
+                    @NotNull final String body, @NotNull final LocalDateTime startDate, final LocalDateTime endDate,
                     final Instant validatedDate, final SubjectDTO validatedBy, @NotNull final ItemStatus status,
                     @NotNull final String summary, final boolean rssAllowed, final boolean highlight, @NotNull final OrganizationDTO organization,
                     @NotNull final RedactorDTO redactor, @NotNull final Instant creationDate, final Instant lastUpdateDate,

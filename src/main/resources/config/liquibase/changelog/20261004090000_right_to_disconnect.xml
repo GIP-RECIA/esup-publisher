@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20261004090000-1" author="jgribonvald">
+        <addColumn tableName="T_PUBLISHER">
+            <column name="right_to_disconnect_enabled" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="T_ENTITY">
+            <column name="school_holiday_zone" type="varchar(16)" defaultValue="ORLEANS_TOURS">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <sql>
+            UPDATE T_ENTITY entity
+            SET school_holiday_zone = 'REUNION'
+            WHERE EXISTS (
+                SELECT 1 FROM T_ENTITY_IDENTIFIERS identifier
+                WHERE identifier.Organization_id = entity.id
+                  AND identifier.identifiers LIKE '974%'
+            )
+        </sql>
+        <rollback>
+            <dropColumn tableName="T_PUBLISHER" columnName="right_to_disconnect_enabled"/>
+            <dropColumn tableName="T_ENTITY" columnName="school_holiday_zone"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

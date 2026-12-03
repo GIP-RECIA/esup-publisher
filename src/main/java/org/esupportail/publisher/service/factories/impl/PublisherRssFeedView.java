@@ -154,9 +154,9 @@ public class PublisherRssFeedView extends AbstractRssFeedView {
                 if (publication.getCreatedBy() != null)
                     item.setAuthor(publication.getCreatedBy().getDisplayName());
                 if (publication.getStartDate() != null)
-                    item.setPubDate(Date.from(publication.getStartDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                    item.setPubDate(Date.from(publication.getStartDate().atZone(ZoneId.systemDefault()).toInstant()));
                 if (publication.getEndDate() != null)
-                    item.setExpirationDate(Date.from(publication.getEndDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                    item.setExpirationDate(Date.from(publication.getEndDate().atZone(ZoneId.systemDefault()).toInstant()));
                 if (publication.getId() != null) {
                     Guid guid = new Guid();
                     guid.setValue(publication.getId().toString());

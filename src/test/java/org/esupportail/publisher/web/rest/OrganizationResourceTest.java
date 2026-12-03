@@ -41,6 +41,8 @@ import org.esupportail.publisher.Application;
 import org.esupportail.publisher.domain.Organization;
 import org.esupportail.publisher.domain.QUser;
 import org.esupportail.publisher.domain.User;
+import org.esupportail.publisher.domain.enums.PermissionType;
+import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
 import org.esupportail.publisher.repository.ObjTest;
 import org.esupportail.publisher.repository.OrganizationRepository;
 import org.esupportail.publisher.repository.UserRepository;
@@ -106,12 +108,14 @@ public class OrganizationResourceTest {
 
     private MockMvc restOrganizationMockMvc;
 
+    private OrganizationResource organizationResource;
+
     private Organization organization;
 
     @PostConstruct
     public void setup() {
         //closeable = MockitoAnnotations.openMocks(this);
-        OrganizationResource organizationResource = new OrganizationResource();
+        organizationResource = new OrganizationResource();
         UserContextTree userContextTree = new UserContextTree();
         OrganizationService organizationService = new OrganizationService();
         ReflectionTestUtils.setField(organizationResource,
@@ -375,6 +379,74 @@ public class OrganizationResourceTest {
 
         // Nothing should have been persisted.
         assertThat(organizationRepository.findById(organization.getId()).orElseThrow().getName(), equalTo(DEFAULT_NAME));
+    }
+
+    @Test
+    @Transactional
+    public void managerUpdateOrganizationPreservesAdminOnlyFields() throws Exception {
+        organization.setSchoolHolidayZone(SchoolHolidayZone.PARIS);
+        organizationRepository.saveAndFlush(organization);
+
+        Organization update = new Organization();
+        update.setId(organization.getId());
+        update.setName(UPDATED_NAME);
+        update.setDisplayName(UPDATED_DISPLAY_NAME);
+        update.setDescription(UPDATED_DESCRIPTION);
+        update.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+        update.setAllowNotifications(UPDATED_ALLOW_NOTIFICATIONS);
+        update.setIdentifiers(UPDATED_IDS);
+        update.setSchoolHolidayZone(SchoolHolidayZone.LYON);
+        useRoleForOrganizationUpdate(PermissionType.MANAGER, AuthoritiesConstants.USER);
+
+        restOrganizationMockMvc.perform(put("/api/organizations").contentType(
+            TestUtil.APPLICATION_JSON_UTF8).content(
+            TestUtil.convertObjectToJsonBytes(update)))
+            .andExpect(status().isOk());
+
+        Organization saved = organizationRepository.findById(organization.getId()).orElseThrow();
+        assertThat(saved.getName(), equalTo(DEFAULT_NAME));
+        assertThat(saved.getDisplayName(), equalTo(UPDATED_DISPLAY_NAME));
+        assertThat(saved.getDescription(), equalTo(DEFAULT_DESCRIPTION));
+        assertThat(saved.getDisplayOrder(), equalTo(DEFAULT_DISPLAY_ORDER));
+        assertThat(saved.isAllowNotifications(), equalTo(UPDATED_ALLOW_NOTIFICATIONS));
+        assertThat(saved.getIdentifiers(), equalTo(DEFAULT_IDS));
+        assertThat(saved.getSchoolHolidayZone(), equalTo(SchoolHolidayZone.PARIS));
+    }
+
+    @Test
+    @Transactional
+    public void adminUpdateOrganizationCanChangeAdminOnlyFields() throws Exception {
+        organization.setSchoolHolidayZone(SchoolHolidayZone.PARIS);
+        organizationRepository.saveAndFlush(organization);
+
+        Organization update = new Organization();
+        update.setId(organization.getId());
+        update.setName(UPDATED_NAME);
+        update.setDisplayName(UPDATED_DISPLAY_NAME);
+        update.setDescription(UPDATED_DESCRIPTION);
+        update.setDisplayOrder(UPDATED_DISPLAY_ORDER);
+        update.setAllowNotifications(UPDATED_ALLOW_NOTIFICATIONS);
+        update.setIdentifiers(UPDATED_IDS);
+        update.setSchoolHolidayZone(SchoolHolidayZone.LYON);
+        useRoleForOrganizationUpdate(PermissionType.ADMIN, AuthoritiesConstants.ADMIN);
+
+        restOrganizationMockMvc.perform(put("/api/organizations").contentType(
+            TestUtil.APPLICATION_JSON_UTF8).content(
+            TestUtil.convertObjectToJsonBytes(update)))
+            .andExpect(status().isOk());
+
+        Organization saved = organizationRepository.findById(organization.getId()).orElseThrow();
+        assertThat(saved.getName(), equalTo(UPDATED_NAME));
+        assertThat(saved.getSchoolHolidayZone(), equalTo(SchoolHolidayZone.LYON));
+    }
+
+    private void useRoleForOrganizationUpdate(PermissionType permissionType, String authority) {
+        IPermissionService mockedPermissionService = mock(IPermissionService.class);
+        when(mockedPermissionService.getRoleOfUserInContext(any(Authentication.class), any()))
+            .thenReturn(permissionType);
+        ReflectionTestUtils.setField(organizationResource, "permissionService", mockedPermissionService);
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(
+            "user", "password", authority));
     }
 
     @Test

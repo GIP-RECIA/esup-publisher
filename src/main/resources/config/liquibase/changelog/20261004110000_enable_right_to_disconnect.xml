@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+    <changeSet id="20261004110000-1" author="jgribonvald">
+        <update tableName="T_PUBLISHER">
+            <column name="right_to_disconnect_enabled" valueBoolean="true"/>
+        </update>
+        <addDefaultValue tableName="T_PUBLISHER" columnName="right_to_disconnect_enabled" defaultValueBoolean="true"/>
+        <rollback>
+            <dropDefaultValue tableName="T_PUBLISHER" columnName="right_to_disconnect_enabled"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

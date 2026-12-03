@@ -19,6 +19,7 @@
     },
     "displayName": "Publication context",
     "used": "Used",
+    "rightToDisconnectEnabled": "Enable the right to disconnect",
     "displayOrder": "Position",
     "permissionType": "Permission Type",
     "defaultDisplayOrder": "Display Order of Categories",

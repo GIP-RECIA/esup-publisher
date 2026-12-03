@@ -1,5 +1,6 @@
 import { flushPromises, RouterLinkStub, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import EnumDatasService from '@/services/entities/enum/EnumDatasService.js'
 import OrganizationService from '@/services/entities/organization/OrganizationService.js'
 import Organization from '@/views/entities/organization/Organization.vue'
 
@@ -15,6 +16,7 @@ vi.mock('bootstrap', () => ({
 describe('organization.vue tests', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    EnumDatasService.getSchoolHolidayZoneList = vi.fn().mockReturnValue(['ORLEANS_TOURS', 'NANTES'])
   })
 
   it('test 1 Organization - Affichage d\'un élément dans la liste des organizations', async () => {
@@ -214,8 +216,27 @@ describe('organization.vue tests', () => {
     await flushPromises()
 
     expect(OrganizationService.update).toHaveBeenCalledTimes(1)
+    expect(OrganizationService.update).toHaveBeenCalledWith(expect.objectContaining({ schoolHolidayZone: 'ORLEANS_TOURS' }))
     expect(OrganizationService.query).toHaveBeenCalledTimes(2)
     expect(wrapper.vm.organizations.length).toStrictEqual(1)
+  })
+
+  it('renders localized school holiday zone options', async () => {
+    OrganizationService.query = vi.fn().mockReturnValue(Promise.resolve({ data: [] }))
+
+    const wrapper = shallowMount(Organization, {
+      global: {
+        stubs: { RouterLink: RouterLinkStub },
+        mocks: { $t: key => key },
+        directives: { 'has-any-role': {} },
+      },
+    })
+
+    await flushPromises()
+
+    expect(wrapper.find('#schoolHolidayZone').exists()).toBe(true)
+    expect(wrapper.findAll('#schoolHolidayZone option')).toHaveLength(2)
+    expect(wrapper.find('#schoolHolidayZone').text()).toContain('enum.schoolHolidayZone.ORLEANS_TOURS')
   })
 
   it('test 4 Organization - organizationDetail', async () => {

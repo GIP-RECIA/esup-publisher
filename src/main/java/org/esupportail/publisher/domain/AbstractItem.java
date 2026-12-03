@@ -17,7 +17,7 @@ package org.esupportail.publisher.domain;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -86,11 +86,11 @@ public abstract class AbstractItem extends AbstractAuditingEntity implements
     private String enclosure;
 
     @Column(name = "end_date")
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
     @NotNull
     @Column(name = "start_date", nullable = false)
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
     @ManyToOne
     @JoinColumn(name = "validated_by")
@@ -157,7 +157,7 @@ public abstract class AbstractItem extends AbstractAuditingEntity implements
      * @param redactor
      */
     public AbstractItem(final String title, final String enclosure,
-                        final LocalDate startDate, final LocalDate endDate,
+                         final LocalDateTime startDate, final LocalDateTime endDate,
                         final Instant validatedDate, final User validatedBy,
                         final ItemStatus status, final String summary, final Boolean rssAllowed,
                         final Boolean highlight, final Organization organization, final Redactor redactor) {
@@ -176,13 +176,21 @@ public abstract class AbstractItem extends AbstractAuditingEntity implements
         this.redactor = redactor;
     }
 
+    public void setStartDate(final LocalDateTime startDate) {
+        this.startDate = startDate;
+    }
+
+    public void setEndDate(final LocalDateTime endDate) {
+        this.endDate = endDate;
+    }
+
     public ItemStatus getStatus() {
         switch (status) {
             case PUBLISHED:
-                if (this.startDate.isAfter(LocalDate.now())) {
+                if (this.startDate.isAfter(LocalDateTime.now())) {
                     status = ItemStatus.SCHEDULED;
                     return ItemStatus.SCHEDULED;
-                } else if (this.endDate != null && this.endDate.isBefore(LocalDate.now())) {
+                } else if (this.endDate != null && this.endDate.isBefore(LocalDateTime.now())) {
                     status = ItemStatus.ARCHIVED;
                     return ItemStatus.ARCHIVED;
                 }
@@ -205,7 +213,7 @@ public abstract class AbstractItem extends AbstractAuditingEntity implements
     }
 
     /** for scriptAssert validation. */
-    public static boolean complexeDateValidation(final Redactor redactor, final LocalDate startDate, final LocalDate endDate) {
+    public static boolean complexeDateValidation(final Redactor redactor, final LocalDateTime startDate, final LocalDateTime endDate) {
         if (redactor == null) return false;
         final int maxDuration = redactor.getNbDaysMaxDuration();
         if (!redactor.isOptionalPublishTime()) {

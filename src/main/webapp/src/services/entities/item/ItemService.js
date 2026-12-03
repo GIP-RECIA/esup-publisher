@@ -14,8 +14,8 @@ class ItemService {
   get(id) {
     return FetchWrapper.getJson(`api/items/${id}`).then((response) => {
       if (response.data) {
-        response.data.endDate = DateUtils.convertLocalDateFromServer(response.data.endDate)
-        response.data.startDate = DateUtils.convertLocalDateFromServer(response.data.startDate)
+        response.data.endDate = DateUtils.convertLocalDateTimeFromServer(response.data.endDate)
+        response.data.startDate = DateUtils.convertLocalDateTimeFromServer(response.data.startDate)
         response.data.validatedDate = DateUtils.convertDateTimeFromServer(response.data.validatedDate)
         response.data.createdDate = DateUtils.convertDateTimeFromServer(response.data.createdDate)
         response.data.lastModifiedDate = DateUtils.convertDateTimeFromServer(response.data.lastModifiedDate)
@@ -30,15 +30,15 @@ class ItemService {
 
   update(item) {
     const copy = Object.assign({}, item)
-    copy.startDate = DateUtils.convertLocalDateToServer(copy.startDate)
-    copy.endDate = DateUtils.convertLocalDateToServer(copy.endDate)
+    copy.startDate = DateUtils.convertLocalDateTimeToServer(copy.startDate)
+    copy.endDate = DateUtils.convertLocalDateTimeToServer(copy.endDate)
     return FetchWrapper.putJson('api/items', copy)
   }
 
   save(item) {
     const copy = Object.assign({}, item)
-    copy.startDate = DateUtils.convertLocalDateToServer(copy.startDate)
-    copy.endDate = DateUtils.convertLocalDateToServer(copy.endDate)
+    copy.startDate = DateUtils.convertLocalDateTimeToServer(copy.startDate)
+    copy.endDate = DateUtils.convertLocalDateTimeToServer(copy.endDate)
     return FetchWrapper.postJson('api/items', copy)
   }
 

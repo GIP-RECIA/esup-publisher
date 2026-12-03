@@ -223,7 +223,7 @@ public class FeedControlerTest {
         assertThat(document.getDocumentElement(), hasXPath("/rss/channel/item[1]/enclosure/@url", not(emptyOrNullString())));
         assertThat(document.getDocumentElement(), hasXPath("/rss/channel/item[1]/category", not(emptyOrNullString())));
         assertThat(document.getDocumentElement(), hasXPath("/rss/channel/item[1]/pubDate",
-                equalTo(DateParser.formatRFC822(Date.from(news1.getStartDate().atStartOfDay(ZoneId.systemDefault()).toInstant()), Locale.US))));
+                equalTo(DateParser.formatRFC822(Date.from(news1.getStartDate().atZone(ZoneId.systemDefault()).toInstant()), Locale.US))));
         assertThat(document.getDocumentElement(), hasXPath("/rss/channel/item[1]/author", equalTo(news1.getCreatedBy().getDisplayName())));
         assertThat(document.getDocumentElement(), hasXPath("/rss/channel/item[1]/guid", not(emptyOrNullString())));
     }

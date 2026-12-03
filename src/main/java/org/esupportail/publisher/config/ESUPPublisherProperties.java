@@ -29,6 +29,7 @@ import org.esupportail.publisher.config.bean.CustomMailProperties;
 import org.esupportail.publisher.config.bean.CustomMetricsProperties;
 import org.esupportail.publisher.config.bean.IpRangeProperties;
 import org.esupportail.publisher.config.bean.RoleMappingProperties;
+import org.esupportail.publisher.config.bean.RightToDisconnectProperties;
 import org.esupportail.publisher.config.bean.SecurityProperties;
 import org.esupportail.publisher.config.bean.ServiceProperties;
 import org.esupportail.publisher.config.bean.UploadProperties;
@@ -66,6 +67,7 @@ public class ESUPPublisherProperties {
     private CustomLdapProperties ldap = new CustomLdapProperties();
     private CKEditorProperties ckeditor = new CKEditorProperties();
     private NewsProperties news = new NewsProperties();
+    private RightToDisconnectProperties rightToDisconnect = new RightToDisconnectProperties();
     private InjectedWebComponentsProperties injectedWebComponents = new InjectedWebComponentsProperties();
 
     @PostConstruct
@@ -91,6 +93,7 @@ public class ESUPPublisherProperties {
                 + ",\n\t \"ldap\":" + ldap
                 + ",\n\t \"ckeditor\":" + ckeditor
                 + ",\n\t \"news\":" + news
+                + ",\n\t \"rightToDisconnect\":" + rightToDisconnect
                 + ",\n\t \"injectedWebComponents\":" + injectedWebComponents
                 + "\n\t}\n}";
     }

@@ -3,6 +3,16 @@
     "title": "Administration",
     "main": {
       "text": "Administration Menu"
+    },
+    "schoolHolidays": {
+      "title": "School holidays",
+      "description": "Manually update the school holiday calendar from the official API.",
+      "refresh": "Update calendar",
+      "success": "The calendar has been updated.",
+      "error": "The update failed. The last valid calendar is retained.",
+      "empty": "No periods available.",
+      "academy": "Academy",
+      "allAcademies": "All academies"
     }
   }
 }

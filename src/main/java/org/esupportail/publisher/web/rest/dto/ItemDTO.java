@@ -16,7 +16,7 @@
 package org.esupportail.publisher.web.rest.dto;
 
 import java.time.Instant;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
@@ -50,12 +50,12 @@ public abstract class ItemDTO extends PermissibleDTO {
     @Getter
     @Setter
     @NotNull
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
     @Getter
     @Setter
     @Future
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
     @Getter
     @Setter
@@ -113,7 +113,7 @@ public abstract class ItemDTO extends PermissibleDTO {
      * @param redactor
      */
     public ItemDTO(@NotNull final Long modelId, @NotNull final String title, final String enclosure,
-            @NotNull final LocalDate startDate, final LocalDate endDate,
+            @NotNull final LocalDateTime startDate, final LocalDateTime endDate,
             final Instant validatedDate, final SubjectDTO validatedBy, @NotNull final ItemStatus status,
             @NotNull final String summary, final boolean rssAllowed, final boolean highlight, @NotNull final OrganizationDTO organization,
             @NotNull final RedactorDTO redactor, @NotNull final Instant creationDate, final Instant lastUpdateDate,
