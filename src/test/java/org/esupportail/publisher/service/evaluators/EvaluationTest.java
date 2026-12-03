@@ -28,10 +28,12 @@ import org.esupportail.publisher.Application;
 import org.esupportail.publisher.domain.enums.OperatorType;
 import org.esupportail.publisher.domain.enums.StringEvaluationMode;
 import org.esupportail.publisher.domain.evaluators.AbstractEvaluator;
+import org.esupportail.publisher.domain.evaluators.AuthenticatedUserEvaluator;
 import org.esupportail.publisher.domain.evaluators.OperatorEvaluator;
 import org.esupportail.publisher.domain.evaluators.UserAttributesEvaluator;
 import org.esupportail.publisher.domain.evaluators.UserGroupEvaluator;
 import org.esupportail.publisher.domain.evaluators.UserMultivaluedAttributesEvaluator;
+import org.esupportail.publisher.security.CustomUserDetails;
 import org.esupportail.publisher.web.rest.dto.UserDTO;
 
 import com.google.common.collect.Lists;
@@ -40,6 +42,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.web.WebAppConfiguration;
 
 @SpringBootTest(classes = Application.class)
@@ -196,6 +201,21 @@ public class EvaluationTest {
 
 		oe1 = new OperatorEvaluator(OperatorType.OR, Sets.newHashSet(uge1,
 				uae2, umae2));
+	}
+
+	// Characterization test: isApplicable() compares a CustomUserDetails to a raw String, so it never matches.
+	@Test
+	public void testAuthenticatedUserEvaluatorNeverAppliesToARealPrincipal() {
+		AuthenticatedUserEvaluator aue = new AuthenticatedUserEvaluator();
+		CustomUserDetails principal = new CustomUserDetails(userInfos, null, Lists.newArrayList());
+		Authentication auth = new UsernamePasswordAuthenticationToken(principal, "N/A", Lists.newArrayList());
+		SecurityContextHolder.getContext().setAuthentication(auth);
+		try {
+			// Should be true (it IS the authenticated user described by userInfos) but isn't.
+			assertThat(evalFactory.from(aue).isApplicable(userInfos), is(false));
+		} finally {
+			SecurityContextHolder.clearContext();
+		}
 	}
 
 }
