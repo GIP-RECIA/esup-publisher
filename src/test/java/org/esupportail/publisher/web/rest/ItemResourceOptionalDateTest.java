@@ -63,6 +63,7 @@ import org.esupportail.publisher.service.factories.UserDTOFactory;
 import org.esupportail.publisher.web.rest.dto.UserDTO;
 
 import com.google.common.collect.Lists;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -186,7 +187,6 @@ public class ItemResourceOptionalDateTest {
         user3 = userRepo.findById(ObjTest.subject3).get();
 
 
-
         News news = new News();
         news.setTitle(DEFAULT_TITLE);
         news.setSummary(DEFAULT_SUMMARY);
@@ -202,6 +202,11 @@ public class ItemResourceOptionalDateTest {
         news.setRedactor(redactor);
 
         item = news;
+    }
+
+    @AfterEach
+    public void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test

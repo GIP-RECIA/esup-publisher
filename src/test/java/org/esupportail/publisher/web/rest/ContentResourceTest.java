@@ -83,6 +83,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -91,6 +92,7 @@ import org.springframework.cache.CacheManager;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -197,7 +199,14 @@ public class ContentResourceTest {
         userUserSubLevelEditorDetails = new CustomUserDetails(userDTOPart3, userPart3, Lists.newArrayList(new SimpleGrantedAuthority(AuthoritiesConstants.USER)));
         authUserSubLevelEditor = new TestingAuthenticationToken(userUserSubLevelEditorDetails, "password", Lists.newArrayList(userUserSubLevelEditorDetails.getAuthorities()));
 
-        Mockito.when(SecurityContextHolder.getContext().getAuthentication()).thenReturn(authUserAdmin);
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        SecurityContextHolder.setContext(securityContext);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authUserAdmin);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     private Publisher publisher;

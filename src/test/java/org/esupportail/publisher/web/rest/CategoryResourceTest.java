@@ -31,6 +31,7 @@ import org.esupportail.publisher.security.UserContextLoaderServiceImpl;
 import org.esupportail.publisher.service.CategoryService;
 import org.esupportail.publisher.service.bean.UserContextTree;
 import org.esupportail.publisher.web.rest.dto.UserDTO;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -176,6 +177,11 @@ public class CategoryResourceTest {
 		category.setTtl(DEFAULT_TTL);
         category.setHiddenIfEmpty(DEFAULT_HIDDEN_IF_EMPTY);
 		category.setPublisher(publisher);
+	}
+
+	@AfterEach
+	public void tearDown() {
+		SecurityContextHolder.clearContext();
 	}
 
 	@Test
