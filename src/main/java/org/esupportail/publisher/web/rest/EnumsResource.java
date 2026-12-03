@@ -61,7 +61,7 @@ public class EnumsResource {
     public ResponseEntity<Map<enumList, List<? extends Enum<?>>>> getAllEnums() {
         Map<enumList, List<? extends Enum<?>>> enums = new HashMap<>(15);
         enums.put(enumList.AccessType, Arrays.asList(AccessType.values()));
-        enums.put(enumList.ContextType, Arrays.asList(DisplayOrderType.values()));
+        enums.put(enumList.ContextType, Arrays.asList(ContextType.values()));
         enums.put(enumList.ClassificationDecorType, Arrays.asList(ClassificationDecorType.values()));
         enums.put(enumList.DisplayOrderType, Arrays.asList(DisplayOrderType.values()));
         enums.put(enumList.FilterType, Arrays.asList(FilterType.values()));
