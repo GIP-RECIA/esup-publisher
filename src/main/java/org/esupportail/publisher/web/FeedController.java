@@ -38,6 +38,7 @@ import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.OrderSpecifier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -71,24 +72,36 @@ public class FeedController {
     @Inject
     private ItemClassificationOrderRepository itemClassificationOrderRepository;
 
-    @RequestMapping(value = "/rss/{organization_id}", method = RequestMethod.GET, produces = "application/*" )
+    @RequestMapping(value = "/rss/{organization_id}", method = RequestMethod.GET, produces = "application/*")
     public ModelAndView getRssFeed(@PathVariable("organization_id") String id,
-                                @RequestParam(value = "pid", required = false) Long publisherId,
-                                @RequestParam(value = "cid", required = false) Long classifId) {
+                                   @RequestParam(value = "pid", required = false) Long publisherId,
+                                   @RequestParam(value = "cid", required = false) Long classifId) {
         log.debug("Entering getRssFeed with params : organization identifier={}, publisher_id={}, classification_id={}", id, publisherId, classifId);
         ModelAndView mav = getObjects(id, publisherId, classifId);
-        mav.setViewName("publisherRssFeedView");
-        return mav;
+        if (mav != null) {
+            mav.setViewName("publisherRssFeedView");
+            return mav;
+        }
+        return notFound();
     }
 
     @RequestMapping(value = "/atom/{organization_id}", method = RequestMethod.GET, produces = "application/*")
     public ModelAndView getAtomFeed(@PathVariable("organization_id") String id,
-                                @RequestParam(value = "pid", required = false) Long publisherId,
-                                @RequestParam(value = "cid", required = false) Long classifId) {
+                                    @RequestParam(value = "pid", required = false) Long publisherId,
+                                    @RequestParam(value = "cid", required = false) Long classifId) {
         log.debug("Entering getAtomFeed with params : organization identifier={}, publisher_id={}, classification_id={}", id, publisherId, classifId);
         ModelAndView mav = getObjects(id, publisherId, classifId);
-        mav.setViewName("publisherAtomFeedView");
-        return mav;
+        if (mav != null) {
+            mav.setViewName("publisherAtomFeedView");
+            return mav;
+        }
+        return notFound();
+    }
+
+    private ModelAndView notFound() {
+        ModelAndView notFoundMav = new ModelAndView();
+        notFoundMav.setStatus(HttpStatus.NOT_FOUND);
+        return notFoundMav;
     }
 
     //@PreAuthorize("hasIpAddress(@appIpVariableHolder.getIpRange())")
@@ -112,7 +125,7 @@ public class FeedController {
         } catch (NumberFormatException e) {
             org = organizationRepository.findByIdentifiers(id);
         }
-        if (org == null) return mav;
+        if (org == null) return null;
 
         mav.addObject(PublisherRssFeedView.ORG_PARAM, org);
         BooleanBuilder builder = new BooleanBuilder(ItemPredicates.itemsClassOfOrganization(org));

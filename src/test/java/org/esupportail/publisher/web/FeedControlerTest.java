@@ -276,4 +276,16 @@ public class FeedControlerTest {
         assertThat(document.getDocumentElement(), hasXPath("/feed/entry[1]/summary", equalTo(news1.getSummary())));
     }
 
+    @Test
+    public void getRssFeedWithUnknownOrganizationReturnsNotFound() throws Exception {
+        mockMvc.perform(get("/feed/rss/999999999"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void getAtomFeedWithUnknownOrganizationReturnsNotFound() throws Exception {
+        mockMvc.perform(get("/feed/atom/999999999"))
+            .andExpect(status().isNotFound());
+    }
+
 }
