@@ -86,15 +86,20 @@ public class LdapGroupDaoImpl implements IExternalGroupDao {
         AndFilter filter = new AndFilter();
         filter.append(new EqualsFilter(externalGroupHelper.getGroupIdAttribute(), id));
         List<IExternalGroup> groups = this.searchWithFilter(filter, withMembers);
-        if (groups.size() != 1) {
+        if (groups.size() > 1) {
             log.error("The search with " + filter.encode()
                 + " returned a bad result, only one entry should be returned ! Result: " + groups.toString());
             return null;
         }
-        if (log.isDebugEnabled()) {
-            log.debug("LDAP group found : {}", groups.iterator().next());
+        if (groups.isEmpty()) {
+            log.debug("0 LDAP group found for {}", id);
+            return null;
         }
-        return groups.iterator().next();
+
+        IExternalGroup group = groups.getFirst();
+        log.debug("LDAP group found : {}", group);
+
+        return group;
     }
 
     @Override
