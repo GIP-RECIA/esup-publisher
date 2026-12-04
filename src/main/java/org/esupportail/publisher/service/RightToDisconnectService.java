@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 import org.esupportail.publisher.domain.Organization;
 import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,6 +15,7 @@ public class RightToDisconnectService {
     private final SchoolHolidayCalendarService schoolHolidayCalendarService;
     private final Clock clock;
 
+    @Autowired
     public RightToDisconnectService(final SchoolHolidayCalendarService schoolHolidayCalendarService) {
         this(schoolHolidayCalendarService, Clock.systemUTC());
     }
