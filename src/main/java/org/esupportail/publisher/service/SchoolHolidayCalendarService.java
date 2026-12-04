@@ -28,6 +28,9 @@ import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.esupportail.publisher.config.ESUPPublisherProperties;
 import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
+import org.esupportail.publisher.service.exceptions.CalendarApiErrorResponseException;
+import org.esupportail.publisher.service.exceptions.CalendarApiMalformedResponseException;
+import org.esupportail.publisher.service.exceptions.CalendarApiUnreachableException;
 import org.esupportail.publisher.web.rest.dto.SchoolHolidayPeriodDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -65,6 +68,10 @@ public class SchoolHolidayCalendarService {
             writeCache(downloadCalendar());
             log.info("School holiday calendar cache refreshed");
             return true;
+        } catch (CalendarApiUnreachableException | CalendarApiErrorResponseException exception) {
+            log.warn("Unable to refresh the school holiday calendar; keeping the current cache: {}", exception.getMessage());
+            notifyRefreshFailure(exception);
+            return false;
         } catch (Exception exception) {
             log.error("Unable to refresh the school holiday calendar; keeping the current cache", exception);
             notifyRefreshFailure(exception);
@@ -77,11 +84,18 @@ public class SchoolHolidayCalendarService {
         int pageSize = properties.getRightToDisconnect().getCalendarPageSize();
         for (int offset = 0;; offset += pageSize) {
             URI pageUri = URI.create(properties.getRightToDisconnect().getCalendarApiUrl() + "?limit=" + pageSize + "&offset=" + offset);
-            HttpResponse<byte[]> response = httpClient.send(HttpRequest.newBuilder(pageUri).GET().build(),
-                HttpResponse.BodyHandlers.ofByteArray());
+            HttpResponse<byte[]> response;
+            try {
+                response = httpClient.send(HttpRequest.newBuilder(pageUri).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+            } catch (IOException exception) {
+                throw new CalendarApiUnreachableException(pageUri, exception);
+            }
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new CalendarApiErrorResponseException(pageUri, response.statusCode());
+            }
             String body = decodeBody(response);
-            if (response.statusCode() < 200 || response.statusCode() >= 300 || !isCalendar(body)) {
-                throw new IOException("Unexpected calendar API response status " + response.statusCode());
+            if (!isCalendar(body, pageUri)) {
+                throw new CalendarApiMalformedResponseException(pageUri, "response body has no 'results' array");
             }
             JsonNode page = objectMapper.readTree(body).path("results");
             page.forEach(record -> records.add(record.toString()));
@@ -133,8 +147,12 @@ public class SchoolHolidayCalendarService {
         }
     }
 
-    private boolean isCalendar(final String content) throws IOException {
-        return objectMapper.readTree(content).path("results").isArray();
+    private boolean isCalendar(final String content, final URI pageUri) throws CalendarApiMalformedResponseException {
+        try {
+            return objectMapper.readTree(content).path("results").isArray();
+        } catch (RuntimeException exception) {
+            throw new CalendarApiMalformedResponseException(pageUri, "response body is not valid JSON", exception);
+        }
     }
 
     private boolean isWithinHoliday(final LocalDate date, final JsonNode holiday, final ZoneId localZone) {
