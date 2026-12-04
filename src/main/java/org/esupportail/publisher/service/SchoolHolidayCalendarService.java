@@ -1,6 +1,8 @@
 package org.esupportail.publisher.service;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -18,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.zip.GZIPInputStream;
 
 import jakarta.annotation.Nullable;
 
@@ -26,6 +29,7 @@ import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.esupportail.publisher.config.ESUPPublisherProperties;
 import org.esupportail.publisher.domain.enums.SchoolHolidayZone;
 import org.esupportail.publisher.web.rest.dto.SchoolHolidayPeriodDTO;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -41,6 +45,7 @@ public class SchoolHolidayCalendarService {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
+    @Autowired
     public SchoolHolidayCalendarService(final ESUPPublisherProperties properties, final MailService mailService) {
         this(properties, mailService, HttpClient.newHttpClient(), new ObjectMapper());
     }
@@ -72,12 +77,13 @@ public class SchoolHolidayCalendarService {
         int pageSize = properties.getRightToDisconnect().getCalendarPageSize();
         for (int offset = 0;; offset += pageSize) {
             URI pageUri = URI.create(properties.getRightToDisconnect().getCalendarApiUrl() + "?limit=" + pageSize + "&offset=" + offset);
-            HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder(pageUri).GET().build(),
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() < 200 || response.statusCode() >= 300 || !isCalendar(response.body())) {
+            HttpResponse<byte[]> response = httpClient.send(HttpRequest.newBuilder(pageUri).GET().build(),
+                HttpResponse.BodyHandlers.ofByteArray());
+            String body = decodeBody(response);
+            if (response.statusCode() < 200 || response.statusCode() >= 300 || !isCalendar(body)) {
                 throw new IOException("Unexpected calendar API response status " + response.statusCode());
             }
-            JsonNode page = objectMapper.readTree(response.body()).path("results");
+            JsonNode page = objectMapper.readTree(body).path("results");
             page.forEach(record -> records.add(record.toString()));
             if (page.size() < pageSize) {
                 break;
@@ -115,6 +121,16 @@ public class SchoolHolidayCalendarService {
             addCurrentSchoolYearPeriod(periods, holiday, schoolYearStart, schoolYearEnd);
         }
         return periods;
+    }
+
+    private String decodeBody(final HttpResponse<byte[]> response) throws IOException {
+        boolean gzipped = response.headers().firstValue("Content-Encoding")
+            .map(encoding -> encoding.equalsIgnoreCase("gzip"))
+            .orElse(false);
+        try (InputStream rawStream = new ByteArrayInputStream(response.body());
+             InputStream decodedStream = gzipped ? new GZIPInputStream(rawStream) : rawStream) {
+            return new String(decodedStream.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private boolean isCalendar(final String content) throws IOException {

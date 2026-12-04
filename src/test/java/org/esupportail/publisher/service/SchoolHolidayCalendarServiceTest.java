@@ -8,7 +8,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -31,10 +33,11 @@ class SchoolHolidayCalendarServiceTest {
     void refreshWritesValidCalendarAndUsesIt(@TempDir final Path temporaryDirectory) throws Exception {
         HttpClient httpClient = mock(HttpClient.class);
         @SuppressWarnings("unchecked")
-        HttpResponse<String> response = mock(HttpResponse.class);
+        HttpResponse<byte[]> response = mock(HttpResponse.class);
         when(response.statusCode()).thenReturn(200);
-        when(response.body()).thenReturn(CALENDAR);
-        when(httpClient.<String>send(any(), any())).thenReturn(response);
+        when(response.body()).thenReturn(CALENDAR.getBytes(StandardCharsets.UTF_8));
+        when(response.headers()).thenReturn(HttpHeaders.of(java.util.Map.of(), (name, value) -> true));
+        when(httpClient.<byte[]>send(any(), any())).thenReturn(response);
 
         SchoolHolidayCalendarService service = new SchoolHolidayCalendarService(properties(temporaryDirectory), mock(MailService.class), httpClient, new ObjectMapper());
         service.refresh();
