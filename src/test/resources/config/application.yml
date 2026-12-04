@@ -40,6 +40,14 @@ spring:
     messageSource:
         cacheSeconds: 1
 
+app:
+    right-to-disconnect:
+        calendar-api-url: https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records
+        calendar-cache-path: ${RIGHT_TO_DISCONNECT_CALENDAR_CACHE_PATH:./data/school-holidays.json}
+        error-notification-email: ${RIGHT_TO_DISCONNECT_ERROR_NOTIFICATION_EMAIL:}
+        calendar-page-size: 100
+        calendar-refresh-interval: P7D
+
 swagger:
     title: publisher API
     description: publisher applications and beyond!
