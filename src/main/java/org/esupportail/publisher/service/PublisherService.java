@@ -57,9 +57,11 @@ public class PublisherService {
 
 	}
 
-	// a manager role can only update displayName
+	// a manager role can only update permissionType, defaultDisplayOrder and used; other fields stay admin-only.
 	public void updateAsManager(final Publisher source, final Publisher target) {
-		target.setDisplayName(source.getDisplayName());
+		target.setPermissionType(source.getPermissionType());
+		target.setDefaultDisplayOrder(source.getDefaultDisplayOrder());
+		target.setUsed(source.isUsed());
 		publisherRepository.save(target);
 	}
 
@@ -75,6 +77,7 @@ public class PublisherService {
 		target.setDefaultItemsDisplayOrder(source.getDefaultItemsDisplayOrder());
 		target.setHasSubPermsManagement(source.isHasSubPermsManagement());
 		target.setDoHighlight(source.isDoHighlight());
+		target.setRightToDisconnectEnabled(source.isRightToDisconnectEnabled());
 		publisherRepository.save(target);
 	}
 
