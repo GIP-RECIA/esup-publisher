@@ -8,7 +8,7 @@
         <modifyDataType tableName="T_ITEM" columnName="start_date" newDataType="DATETIME"/>
         <modifyDataType tableName="T_ITEM" columnName="end_date" newDataType="DATETIME"/>
         <update tableName="T_ITEM">
-            <column name="end_date" valueComputed="DATE_ADD(end_date, INTERVAL 23 HOUR + INTERVAL 59 MINUTE)"/>
+            <column name="end_date" valueComputed="DATE_ADD(DATE_ADD(end_date, INTERVAL 23 HOUR), INTERVAL 59 MINUTE)"/>
             <where>end_date IS NOT NULL</where>
         </update>
         <rollback>
