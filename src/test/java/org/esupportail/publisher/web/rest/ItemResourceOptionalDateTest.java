@@ -31,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
@@ -103,6 +104,8 @@ public class ItemResourceOptionalDateTest {
     private static final LocalDateTime UPDATED_END_DATE = LocalDateTime.now().plusMonths(1).toLocalDate().atTime(23, 59);
     private static final LocalDateTime DEFAULT_START_DATE = LocalDateTime.now().toLocalDate().atStartOfDay();
     private static final LocalDateTime UPDATED_START_DATE = LocalDateTime.now().minusDays(1).toLocalDate().atStartOfDay();
+    // Jackson always serializes LocalDateTime with seconds, unlike LocalDateTime#toString() which omits them when zero.
+    private static final DateTimeFormatter JSON_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
     private static final ItemStatus DEFAULT_STATUS = ItemStatus.DRAFT;
     private static final ItemStatus UPDATED_STATUS = ItemStatus.PENDING;
     private static final Boolean DEFAULT_RSS_ALLOWED = true;
@@ -257,7 +260,7 @@ public class ItemResourceOptionalDateTest {
             .andExpect(jsonPath("$.[*].summary").value(hasItem(DEFAULT_SUMMARY)))
             .andExpect(jsonPath("$.[*].enclosure").value(hasItem(DEFAULT_ENCLOSURE)))
             .andExpect(jsonPath("$.[*].endDate").value(hasItem(DEFAULT_END_DATE_STRING)))
-            .andExpect(jsonPath("$.[*].startDate").value(hasItem(DEFAULT_START_DATE.toString())))
+            .andExpect(jsonPath("$.[*].startDate").value(hasItem(DEFAULT_START_DATE.format(JSON_DATE_TIME_FORMAT))))
             .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS.getName())))
             .andExpect(jsonPath("$.[*].validatedBy.subject.keyId").value(hasItem(ObjTest.subject1)))
             .andExpect(jsonPath("$.[*].validatedDate").value(
@@ -285,7 +288,7 @@ public class ItemResourceOptionalDateTest {
             .andExpect(jsonPath("$.[*].summary").value(hasItem(DEFAULT_SUMMARY)))
             .andExpect(jsonPath("$.[*].enclosure").value(hasItem(DEFAULT_ENCLOSURE)))
             .andExpect(jsonPath("$.[*].endDate").value(hasItem(DEFAULT_END_DATE_STRING)))
-            .andExpect(jsonPath("$.[*].startDate").value(hasItem(DEFAULT_START_DATE.toString())))
+            .andExpect(jsonPath("$.[*].startDate").value(hasItem(DEFAULT_START_DATE.format(JSON_DATE_TIME_FORMAT))))
             .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS.getName())))
             .andExpect(jsonPath("$.[*].validatedBy.subject.keyId").value(hasItem(ObjTest.subject1)))
             .andExpect(jsonPath("$.[*].validatedDate").value(
@@ -313,7 +316,7 @@ public class ItemResourceOptionalDateTest {
             .andExpect(jsonPath("$.summary").value(DEFAULT_SUMMARY))
             .andExpect(jsonPath("$.enclosure").value(DEFAULT_ENCLOSURE))
             .andExpect(jsonPath("$.endDate").value(DEFAULT_END_DATE_STRING))
-            .andExpect(jsonPath("$.startDate").value(DEFAULT_START_DATE.toString()))
+            .andExpect(jsonPath("$.startDate").value(DEFAULT_START_DATE.format(JSON_DATE_TIME_FORMAT)))
             .andExpect(jsonPath("$.status").value(DEFAULT_STATUS.getName()))
             .andExpect(jsonPath("$.validatedBy.subject.keyId").value(ObjTest.subject1))
             .andExpect(jsonPath("$.validatedDate").value(
