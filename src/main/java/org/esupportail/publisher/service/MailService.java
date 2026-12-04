@@ -24,6 +24,7 @@ import org.esupportail.publisher.config.ESUPPublisherProperties;
 import org.esupportail.publisher.domain.User;
 
 import org.springframework.context.MessageSource;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -77,8 +78,10 @@ public class MailService {
             message.setText(content, isHtml);
             javaMailSender.send(mimeMessage);
             log.debug("Sent e-mail to User '{}'", to);
+        } catch (MailSendException e) {
+            log.warn("E-mail could not be sent to user '{}': {}", to, e.getMessage());
         } catch (Exception e) {
-            log.warn("E-mail could not be sent to user '{}', exception is: {}", to, e);
+            log.error("Unexpected error while sending e-mail to user '{}'", to, e);
         }
     }
 
