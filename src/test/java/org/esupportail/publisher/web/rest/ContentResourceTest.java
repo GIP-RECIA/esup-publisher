@@ -243,6 +243,8 @@ public class ContentResourceTest {
         redactor1 = redactorRepository.saveAndFlush(redactor1);
 
         publisher = new Publisher(organization, reader1, redactor1, "PUB 1", PermissionClass.CONTEXT, true,true, true);
+        // These tests exercise generic item date handling, not right-to-disconnect normalization.
+        publisher.setRightToDisconnectEnabled(false);
         publisher = publisherRepository.saveAndFlush(publisher);
         // number of cats in publisher publisher is needed in getItemsFromPublisherTest
         // NB important, à la une isn't persisted, it's hardcoded and should be considered
