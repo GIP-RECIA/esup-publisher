@@ -34,7 +34,7 @@ public class TreeJS implements Serializable{
 
     private String text;
 
-    private String Type;
+    private String type;
 
     private Object children;
 
