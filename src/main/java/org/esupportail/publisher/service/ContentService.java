@@ -17,6 +17,7 @@ package org.esupportail.publisher.service;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -177,7 +178,7 @@ public class ContentService {
         Set<Subscriber> oldSubscribers = isUpdate
             ? Sets.newHashSet(subscriberRepository.findAll(SubscriberPredicates.onCtx(content.getItem().getContextKey())))
             : null;
-        normalizePublicationStart(content.getItem(), authorizedClassifications);
+        normalizePublicationStart(content.getItem(), resolution.authorizedClassifications());
 
         if (content.getTargets() == null || content.getTargets().isEmpty()) {
             return saveWithoutTargets(content, isUpdate, authentication, oldLinkedClassifications, resolution, oldSubscribers);
@@ -197,7 +198,6 @@ public class ContentService {
 		if (permType == null)
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		if (PermissionType.CONTRIBUTOR.getMask() < permType.getMask()) {
-            if (PermissionType.CONTRIBUTOR.getMask() < permType.getMask()) {
                 if (validation) {
                     normalizePublicationStart(item, getClassifications(item));
                     item.setValidatedBy(SecurityUtils.getCurrentUser());
@@ -512,8 +512,18 @@ public class ContentService {
 
     private void normalizePublicationStart(final AbstractItem item, final Iterable<AbstractClassification> classifications) {
         if (item.getStartDate() != null && hasRightToDisconnectEnabledPublisher(classifications)) {
-            item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+            normalizeStartDateAndShiftEnd(item);
         }
+    }
+
+    // Shifts endDate by the same delta as startDate, preserving duration and the startDate < endDate invariant.
+    private void normalizeStartDateAndShiftEnd(final AbstractItem item) {
+        LocalDateTime originalStart = item.getStartDate();
+        LocalDateTime normalizedStart = rightToDisconnectService.normalize(originalStart, item.getOrganization());
+        if (item.getEndDate() != null) {
+            item.setEndDate(item.getEndDate().plus(Duration.between(originalStart, normalizedStart)));
+        }
+        item.setStartDate(normalizedStart);
     }
 
     private Set<AbstractClassification> getClassifications(final AbstractItem item) {
@@ -772,7 +782,7 @@ public class ContentService {
 		for (AbstractItem item : itemRepository.findAll(ItemPredicates.OwnedItemsOfStatus(null, ItemStatus.SCHEDULED.getId(), null))) {
 			Set<AbstractClassification> classifications = getClassifications(item);
 			if (hasRightToDisconnectEnabledPublisher(classifications)) {
-				item.setStartDate(rightToDisconnectService.normalize(item.getStartDate(), item.getOrganization()));
+				normalizeStartDateAndShiftEnd(item);
 				if (!rightToDisconnectService.isDue(item.getStartDate(), item.getOrganization())) {
 					itemRepository.save(item);
 					continue;
