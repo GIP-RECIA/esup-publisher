@@ -73,6 +73,7 @@ public class OrganizationService {
 		target.setDescription(source.getDescription());
 		target.setAllowNotifications(source.isAllowNotifications());
 		target.setIdentifiers(source.getIdentifiers());
+		target.setSchoolHolidayZone(source.getSchoolHolidayZone());
 		organizationRepository.save(target);
 	}
 
