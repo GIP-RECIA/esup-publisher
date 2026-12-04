@@ -280,7 +280,7 @@ public class ItemRepositoryTest {
 				user1, DEFAULT_STATUS, "summary" + INDICE_1, true, true,
 				org1, redactor1);
 		repository.saveAndFlush(m1);
-		m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1).toLocalDate().atTime(23, 59));
+		m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1));
 		Assertions.assertThrows(jakarta.validation.ValidationException.class, () -> {
 			repository.saveAndFlush(m1);
 		});
@@ -293,7 +293,7 @@ public class ItemRepositoryTest {
             user1, DEFAULT_STATUS, "summary" + INDICE_1, true, true,
             org1, redactorOptionalEndDate);
         repository.saveAndFlush(m1);
-        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1).toLocalDate().atTime(23, 59));
+        m1.setEndDate(ObjTest.instantToLocalDate(ObjTest.d1));
 		Assertions.assertThrows(jakarta.validation.ValidationException.class, () -> {
 			repository.saveAndFlush(m1);
 		});
