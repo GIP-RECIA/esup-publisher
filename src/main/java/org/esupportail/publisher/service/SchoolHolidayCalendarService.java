@@ -55,7 +55,7 @@ public class SchoolHolidayCalendarService {
 
     @Scheduled(fixedDelayString = "${app.right-to-disconnect.calendar-refresh-interval}")
     @SchedulerLock(name = "SchoolHolidayCalendarService_refresh", lockAtLeastFor = "PT1M", lockAtMostFor = "PT10M")
-    public boolean refresh() {
+    public Boolean refresh() {
         try {
             writeCache(downloadCalendar());
             log.info("School holiday calendar cache refreshed");

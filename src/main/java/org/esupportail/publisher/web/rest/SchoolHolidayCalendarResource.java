@@ -24,7 +24,7 @@ public class SchoolHolidayCalendarResource {
     @PostMapping("/school-holidays/refresh")
     @PreAuthorize(SecurityConstants.IS_ROLE_ADMIN)
     public ResponseEntity<Void> refreshSchoolHolidays() {
-        return schoolHolidayCalendarService.refresh()
+        return Boolean.TRUE.equals(schoolHolidayCalendarService.refresh())
             ? ResponseEntity.noContent().build()
             : ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
     }
